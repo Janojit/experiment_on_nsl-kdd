@@ -1,0 +1,1901 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=21mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array}
+\usepackage{graphicx,float}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\definecolor{navy}{RGB}{27,48,75}
+\definecolor{teal}{RGB}{0,104,112}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,
+  pdftitle={Class-Conditional Generative Modelling for Expensive Feature Acquisition on NSL-KDD}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlength{\headheight}{15pt}
+\renewcommand{\arraystretch}{1.13}
+\setlength{\tabcolsep}{4.5pt}
+\raggedbottom
+\setcounter{tocdepth}{1}
+\hypersetup{bookmarksdepth=2}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{navy}{NSL-KDD research report}}
+\fancyhead[R]{\small Phase 2 and Phase 3}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\newcommand{\resultdir}{../experiments/phase2_phase3_notebook/final_lightweight_9bdb1df17306c3fa}
+\newcommand{\plotfile}[1]{\includegraphics[width=\linewidth,height=0.65\textheight,keepaspectratio]{\resultdir/#1}}
+\newcommand{\sourcefile}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\lowerbetter}{\(\downarrow\)}
+\newcommand{\higherbetter}{\(\uparrow\)}
+\newcommand{\na}{\textemdash}
+\newcommand{\sectionnote}[1]{\par\noindent\textcolor{teal}{\textbf{In simple terms.}} #1\par}
+
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{1.2cm}
+{\large\color{teal}\textbf{EXPERIMENTAL RESEARCH REPORT}}\par
+\vspace{0.6cm}
+{\color{navy}\rule{\textwidth}{1.5pt}}\par
+\vspace{0.6cm}
+{\Huge\bfseries\color{navy} Class-Conditional Generative Modelling for Expensive Feature Acquisition\par}
+\vspace{0.55cm}
+{\LARGE NSL-KDD network intrusion detection\par}
+\vspace{0.35cm}
+{\Large Phase 2, Phase 3 and exhaustive feature-addition exploration\par}
+\vspace{1cm}
+{\large\textbf{Completed experimental study}}\par
+\begin{tabular}{@{}ll@{}}
+Dataset & NSL-KDD, pooled full training and test files \\
+Connections & 148,517 \\
+Repeated holdouts & 5 \\
+Neural experiments & 175 completed \\
+Baseline experiments & 245 completed \\
+Joint draws per held-out connection & 100 for stochastic models \\
+Additional AUC subset experiments & 80 (160 classifier fits) \\
+Run date & 19 December 2026 \\
+\end{tabular}
+\vfill
+\textbf{Purpose of this report}\par
+Understand how well expensive network-connection features can be generated when the inexpensive features and attack outcome are known, how the choice of inexpensive features affects prediction, and what changes when attacks are rare or only 2,000 development connections have measured expensive features.
+\vspace{0.8cm}\par
+{\small Based on the executed notebook \sourcefile{phase2_phase3_experiments.ipynb} and its verified final lightweight experiment artifacts. All reported experimental values come from saved results.}
+\end{titlepage}
+
+\section*{Executive summary}
+\addcontentsline{toc}{section}{Executive summary}
+
+This study starts from a practical measurement problem. Some network features are assumed inexpensive to obtain, while other features are costly to measure for every connection. We investigate whether a generative model can describe plausible expensive features using the known information. Such a model could eventually help choose connections for real measurement.
+
+The study completed all 420 required model-and-baseline combinations across seven scenarios and five repeated splits. The final evaluation used 100 joint samples for every test connection for each stochastic model. The result is a set of conditional calibration, accuracy, joint-dependence and classification measurements.
+
+\begin{table}[H]
+\centering
+\caption{Main findings at a glance. Values are means across five final repeated splits.}
+\small
+\begin{tabular}{L{0.30\linewidth}L{0.62\linewidth}}
+\toprule
+Question & Observed finding \\
+\midrule
+Can simple empirical sampling work well? & Yes. Phase 2 empirical sampling achieved normalized CRPS of 0.2191 and PIT KS of 0.0075. Its joint energy score was 2.6827. \\
+Which neural generator was strongest with full measurements? & WGAN-GP had Phase 2 energy of 2.6809, close to the empirical baseline. CVAE had 87.95\% coverage for nominal 90\% intervals. \\
+Did adding a feature improve classification? & Adding \texttt{dst\_bytes} increased mean held-out X-only ROC-AUC from 0.6520 to 0.9377. The actual-W oracle reached 0.9997. \\
+Was the desired moderate AUC achieved? & Zero of five selected mappings met all validation constraints. The closest compromise was \texttt{dst\_bytes} in all five splits. \\
+What did attack rarity change? & X-only ROC-AUC remained around 0.936, while average precision fell from 0.8860 at natural prevalence to 0.3522 at 5\% attacks. \\
+What happened with 2,000 W measurements? & For CVAE at 10\% attacks, mean coverage fell from 91.80\% to 37.40\%, and normalized CRPS increased from 0.2541 to 0.8447. Empirical sampling remained a strong small-pilot comparator. \\
+Further exploration excluding \texttt{dst\_bytes} & Starting from the original five X features, \texttt{src\_bytes}, \texttt{service}, then \texttt{flag} gave mean validation AUCs 0.9784, 0.9972 and 0.9980. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Throughout the report, an \emph{oracle} classifier uses the actual measured expensive features at test time. It represents the predictive value available under the corresponding measurement-training design. Generated expensive features were evaluated as joint distributions rather than supplied to a classifier of the same attack outcome.
+
+The numerical tables emphasize readable aggregate results. The companion CSV files preserve every split, feature, subgroup, metric, measurement budget and draw count, including the complete 2,230,230-row long-form metric table.
+
+\clearpage
+\tableofcontents
+\clearpage
+
+\section{Research objective and experiment design}
+
+\subsection{What information is known?}
+
+For connection \(i\), let
+\[
+X_i=\text{inexpensive predictors},\qquad
+W_i=(W_{i1},\ldots,W_{i32})=\text{expensive predictors},\qquad
+Y_i\in\{0,1\}.
+\]
+The binary label is \(Y_i=0\) for a normal connection and \(Y_i=1\) for an attack. The acquisition problem assumes \(X_i\) and \(Y_i\) are known for a broad population, while \(W_i\) is observed for selected measurement connections.
+
+The statistical target is the joint conditional distribution
+\begin{equation}
+p(w\mid x,y)=P(W=w\mid X=x,Y=y),
+\label{eq:conditional}
+\end{equation}
+or its continuous/discrete analogue depending on the feature type. An accurate distribution describes both plausible feature values and relationships among the 32 features.
+
+\sectionnote{Suppose a connection is known to use TCP and is known to be an attack. We would like to generate several realistic possibilities for its 32 unmeasured expensive features. The possibilities should collectively resemble connections with that information.}
+
+Once a generator is fitted, the evaluation creates \(M=100\) joint samples
+\[
+\widehat W_i^{(1)},\widehat W_i^{(2)},\ldots,\widehat W_i^{(M)}
+\ \sim\ \widehat p(W\mid X_i,Y_i).
+\]
+The actual observed \(W_i\) is used to evaluate the samples on the held-out partition. Each draw is a complete vector, so features generated together remain available for joint analysis.
+
+The eventual acquisition procedure would assign measurement probabilities and obtain actual expensive-feature observations. Its optimal probabilities and valid inference under selective acquisition are future research questions.
+
+\subsection{Two separate evaluation objectives}
+
+The generative experiment evaluates the distribution of \(W\) conditional on \(X,Y\). The predictive comparison measures attack discrimination for two separate classifiers:
+\[
+X\longrightarrow Y,\qquad (X,W_{\mathrm{actual}})\longrightarrow Y.
+\]
+The difference in predictive performance describes the potential value of acquiring actual \(W\). The classifiers receive observed predictors only. The generator receives the known \(Y\) through its conditioning vector.
+
+\subsection{The seven experimental scenarios}
+
+\begin{table}[H]
+\centering
+\caption{Experimental matrix for each of the five repeated splits.}
+\label{tab:scenarios}
+\small
+\begin{tabular}{llll}
+\toprule
+Scenario & Inexpensive X mapping & Attack prevalence & W development budget \\
+\midrule
+Phase 2 reference & Original five & Natural & Full \\
+Phase 3 feature & Selected X & Natural & Full \\
+Phase 3 rare10 & Selected X & 10\% & Full \\
+Phase 3 rare5 & Selected X & 5\% & Full \\
+Phase 3 pilot natural & Selected X & Natural & 2,000 \\
+Phase 3 pilot10 & Selected X & 10\% & 2,000 \\
+Phase 3 pilot5 & Selected X & 5\% & 2,000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The comparison between Phase 2 and Phase 3 feature measures the change associated with adding inexpensive information on the same natural test connections. Comparisons within a given prevalence level use identical held-out test rows for full and pilot measurements. For rarity comparisons, natural-prevalence-trained generators are also evaluated on the fixed rare test subsets.
+
+Five neural architectures and seven baselines give \(7\times5\times12=420\) completed model/split/scenario combinations. Phase 2 contributes 60 of these combinations. The further AUC-only exploration is separate from this generative matrix.
+
+\section{Dataset, feature definitions and data quality}
+
+\subsection{The pooled NSL-KDD dataset}
+
+We used the two original full text files in the local \sourcefile{NSL-KDD99/} directory. The subset files and ARFF alternatives were excluded from pooling. Original source file, source row, unique row ID, attack subtype and difficulty are preserved as metadata.
+
+\begin{table}[H]
+\centering
+\caption{Verified connection counts from the original dataset.}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Source & Normal & Attack & Total & Attack share \\
+\midrule
+\texttt{KDDTrain+.txt} & 67,343 & 58,630 & 125,973 & 46.54\% \\
+\texttt{KDDTest+.txt} & 9,711 & 12,833 & 22,544 & 56.92\% \\
+\textbf{Pooled full files} & 77,054 & 71,463 & 148,517 & 48.12\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The attack prevalence in the pooled data is \(71{,}463/148{,}517=48.12\%\). The data have 41 predictors, a label and a difficulty column. Labels were normalized and validated before binary conversion. All predictor values were present. The actual attack subtype was retained for auditing only.
+
+\subsection{Which predictors belong to X and W?}
+
+The Phase 2 inexpensive mapping contains the following five predictors:
+\begin{center}
+\texttt{duration}, \texttt{protocol\_type}, \texttt{land}, \texttt{wrong\_fragment}, \texttt{urgent}.
+\end{center}
+
+Four additional inexpensive predictors are candidates for Phase 3 add-back:
+\begin{center}
+\texttt{service}, \texttt{flag}, \texttt{src\_bytes}, \texttt{dst\_bytes}.
+\end{center}
+
+The assignment of an inexpensive or expensive cost is a research assumption. Acquisition costs have not been measured. The expensive mapping stays fixed at exactly 32 predictors throughout the study.
+
+\begin{table}[H]
+\centering
+\caption{All 32 expensive features, grouped by domain.}
+\label{tab:wfeatures}
+\small
+\begin{tabular}{L{0.21\linewidth}rL{0.64\linewidth}}
+\toprule
+Domain & Count & Feature names \\
+\midrule
+Count & 12 & \texttt{hot}, \texttt{num\_failed\_logins}, \texttt{num\_compromised}, \texttt{num\_root}, \texttt{num\_file\_creations}, \texttt{num\_shells}, \texttt{num\_access\_files}, \texttt{num\_outbound\_cmds}, \texttt{count}, \texttt{srv\_count}, \texttt{dst\_host\_count}, \texttt{dst\_host\_srv\_count} \\
+Binary & 4 & \texttt{logged\_in}, \texttt{root\_shell}, \texttt{is\_host\_login}, \texttt{is\_guest\_login} \\
+Multivalued discrete & 1 & \texttt{su\_attempted} \\
+Bounded rate & 15 & \texttt{serror\_rate}, \texttt{srv\_serror\_rate}, \texttt{rerror\_rate}, \texttt{srv\_rerror\_rate}, \texttt{same\_srv\_rate}, \texttt{diff\_srv\_rate}, \texttt{srv\_diff\_host\_rate}, \texttt{dst\_host\_same\_srv\_rate}, \texttt{dst\_host\_diff\_srv\_rate}, \texttt{dst\_host\_same\_src\_port\_rate}, \texttt{dst\_host\_srv\_diff\_host\_rate}, \texttt{dst\_host\_serror\_rate}, \texttt{dst\_host\_srv\_serror\_rate}, \texttt{dst\_host\_rerror\_rate}, \texttt{dst\_host\_srv\_rerror\_rate} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Feature types require different handling. For instance, \texttt{logged\_in} is binary, \texttt{count} is a nonnegative integer, rates are bounded in \([0,1]\), and \texttt{su\_attempted} takes the discrete values \(0,1,2\).
+
+\subsection{Zero inflation and duplicated modelling records}
+
+Many expensive features are frequently zero. For example, \texttt{hot} has approximately 97.52\% zero values, \texttt{is\_host\_login} has approximately 99.99\% zero values, and \texttt{num\_outbound\_cmds} is a constant zero feature. Such features make exact ties, degenerate intervals and class-specific distributions common.
+
+\begin{table}[H]
+\centering
+\caption{Audit of exact duplicate modelling groups. Every original row was retained.}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Grouping key & Groups & Duplicate & Extra rows & Rows in dup. & Largest group \\
+\midrule
+all predictors + Y & 147,888 & 628 & 629 & 1,257 & 3 \\
+Phase 2 X + W + Y & 120,628 & 10,162 & 27,889 & 38,051 & 459 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Grouping uses identical Phase 2 \((X,W,Y)\) records. Every matching full-predictor record is contained in such a reduced group. This conservative policy prevents identical modelling records from appearing across fitting, validation or testing partitions, including when a subset of the four inexpensive candidates is added to X. Identical X alone does not imply duplicate connections.
+
+\section{Phase 2 split construction and preprocessing}
+
+\subsection{Five repeated stratified holdouts}
+
+The five split seeds were 42, 123, 2026, 3407 and 7777. Each seed assigns approximately 20\% of the pooled data to the outer test set. Within the remaining data, approximately 20\% are allocated to inner validation and the rest to fitting. Each group is assigned as a unit, and class proportions are preserved as closely as the group sizes allow.
+
+\begin{table}[H]
+\centering
+\caption{Actual row counts in the natural-prevalence holdouts.}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Seed & Train & Validation & Test & Test normal & Test attack & Attack share \\
+\midrule
+42 & 95,050 & 23,763 & 29,704 & 15,411 & 14,293 & 48.12\% \\
+123 & 95,050 & 23,762 & 29,705 & 15,412 & 14,293 & 48.12\% \\
+2026 & 95,088 & 23,772 & 29,657 & 15,364 & 14,293 & 48.19\% \\
+3407 & 95,050 & 23,763 & 29,704 & 15,411 & 14,293 & 48.12\% \\
+7777 & 95,096 & 23,720 & 29,701 & 15,411 & 14,290 & 48.11\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The test partitions can overlap across repetitions. Reported sample standard deviations describe variation across the five repeated experiments. They do not support ordinary independent-sample significance tests. One recorded split has a test attack subtype not present in its fitting partition (\texttt{sqlattack} in seed 42), so subtype manifests accompany the results.
+
+\subsection{Train-only feature transformations}
+
+All fitted transformations use the relevant inner fitting rows only. X uses one-hot encoding for categorical variables, with unseen categories mapped to all-zero indicator blocks. For highly skewed count-like numerical variables, the pipeline applies
+\[
+z=\log(1+x),\qquad
+\widetilde z=\frac{z-\mu_{\mathrm{train}}}{\sigma_{\mathrm{train}}}.
+\]
+This makes large numerical values easier for models to learn. The fitting mean and standard deviation are then applied unchanged to validation and test rows.
+
+For W, nonnegative counts are log-transformed and standardized, rates are centered and scaled, binary features retain their binary encoding, and \texttt{su\_attempted} uses three one-hot channels. A binary outcome is appended to the transformed X:
+\[
+C=[T_X(X),Y].
+\]
+The processed W representation has 34 channels for the 32 original features.
+
+During generating, values are inverse-transformed, counts are rounded and bounded by the measured-fit maximum, rates are clipped to the physical range and the dataset's hundredth grid, and binary/discrete outputs are projected to valid values. Training constants use their measured constant value. The fitting schema records the raw-scale standard deviations \(s_j\) used in normalized scores. A zero standard deviation uses a scale of one, and training-constant features are omitted from aggregated normalized feature scores.
+
+\sectionnote{When a raw feature represents a number of connections, a generator should return a nonnegative whole number. Rates should remain between zero and one. The schema performs these checks and keeps a record of proposed values outside the domain before projection.}
+
+\section{Conditional generative models and baselines}
+
+All five neural generators share a conditional input \(C\). They are trained from scratch for every scenario and split. Training uses measured fitting W; checkpoint choice and diffusion sampler selection use measured validation W only.
+
+\subsection{Conditional variational autoencoder (CVAE)}
+
+The CVAE learns a small latent vector \(z\), allowing the same connection to have multiple plausible outcomes. An encoder approximates the posterior distribution \(q_\phi(z\mid C,W)\). The decoder produces a conditional W distribution from \((C,z)\).
+
+A simplified representation of the fitted objective is
+\[
+\mathcal{L}_{\mathrm{CVAE}}
+ =
+ \mathcal{L}_{\mathrm{recon}}(W,\widehat W)
+ +\beta_tD_{\mathrm{KL}}\!\left(q_\phi(z\mid C,W)\,\|\,\mathcal{N}(0,I)\right).
+\]
+Here \(\mathcal{L}_{\mathrm{recon}}\) contains numerical reconstruction error, binary cross-entropy, and categorical cross-entropy for \texttt{su\_attempted}. The KL term encourages a latent representation compatible with standard Gaussian noise. Its coefficient is annealed over early epochs, with a final weight of \(0.1\). At inference time, new Gaussian latent samples produce joint W draws.
+
+\subsection{Conditional generative adversarial network (CGAN)}
+
+A generator \(G(C,z)\) generates W from the condition and random noise. A discriminator \(D(C,W)\) learns to distinguish observed W from generated W while receiving the same condition.
+\[
+\min_G\max_D\left[
+\mathbb{E}_{C,W}\log D(C,W)
++
+\mathbb{E}_{C,z}\log\bigl(1-D(C,G(C,z))\bigr)
+\right].
+\]
+The implementation uses equivalent stable logistic losses and alternating training updates. Binary and categorical outputs are sampled from the learned probabilities. Diversity ratios in validation monitor the possibility that the generator produces too little variety.
+
+\subsection{Conditional Wasserstein GAN with gradient penalty (WGAN-GP)}
+
+WGAN-GP uses a real-valued critic \(D\) and a Wasserstein-inspired objective. The gradient penalty encourages a smooth critic:
+\[
+\mathcal{L}_D =
+\mathbb{E}_{C,z}D(C,G(C,z))
+-\mathbb{E}_{C,W}D(C,W)
++\lambda\,\mathbb{E}_{C,\widehat w}
+ \left(\left\|\nabla_{\widehat w}D(C,\widehat w)\right\|_2-1\right)^2,
+\]
+where
+\[
+\widehat w=\epsilon W+(1-\epsilon)G(C,z),\qquad
+\epsilon\sim U(0,1).
+\]
+The condition \(C\) stays fixed during interpolation. We use \(\lambda=10\) and two critic updates per generator update in the lightweight profile.
+
+\sectionnote{CGAN and WGAN-GP both learn by competing with a discriminator or critic. WGAN-GP gives the critic a smoother training objective and performed strongly in the final experiments.}
+
+\subsection{Conditional tabular U-Net diffusion}
+
+The U-Net diffusion model learns to remove noise from vectors of expensive features. No artificial image dimensions are introduced. The forward process can be written as
+\[
+w_t=\sqrt{\bar{\alpha}_t}\,w_0+
+\sqrt{1-\bar{\alpha}_t}\,\varepsilon,
+\qquad \varepsilon\sim \mathcal N(0,I).
+\]
+Here \(w_0\) is a processed W vector, \(t\) a diffusion step, and \(\bar{\alpha}_t\) the cumulative noise schedule. A conditional tabular U-Net predicts the added noise and minimizes
+\[
+\mathcal L_{\mathrm{diffusion}}
+=\mathbb{E}\left[\|\varepsilon-
+\varepsilon_\theta(w_t,C,t)\|_2^2\right].
+\]
+At generation time, independent Gaussian starting noise is denoised using a validation-selected DDIM schedule. The implemented candidates have 12 or 20 reverse steps, from a 64-step cosine training schedule.
+
+\subsection{Latent tabular diffusion}
+
+An autoencoder first learns a latent representation of the measured W vectors,
+\[
+z=E(W),\qquad \widehat W=D(z).
+\]
+A conditional diffusion model then learns the distribution of the standardized latent vectors given \(C\). A sampled latent vector is decoded into one joint W vector. The autoencoder and latent standardization are fitted using measured fitting W only. The architecture is trained specifically for tabular data from scratch.
+
+\subsection{Baselines and predictive references}
+
+Seven baselines provide essential comparisons.
+
+\begin{itemize}
+\item Empirical joint sampling chooses complete measured training W records from the same class as a test connection, with replacement. Since the whole row is sampled, within-row feature dependencies are retained.
+\item Global mean and median predict a single raw W vector for every connection.
+\item Class-specific mean and median predict a single W vector for each known class.
+\item Random Forest and multi-output MLP use \(C\) to generate a point prediction for the encoded targets, with domain-preserving inverse transformation.
+\end{itemize}
+
+The empirical baseline is stochastic and uses 100 draws. The six point-prediction baselines each produce one vector. For attack classification, a separate Random Forest is trained using X or X plus actual W. Logistic regression is used as a selected-mapping sensitivity check.
+
+\subsection{Final training and execution configuration}
+
+\begin{table}[H]
+\centering
+\caption{Main final configuration, taken from saved experiment settings.}
+\small
+\begin{tabular}{L{0.48\linewidth}L{0.43\linewidth}}
+\toprule
+Setting & Actual final choice \\
+\midrule
+Seeds & 42, 123, 2026, 3407, 7777 \\
+Outer test fraction & 20\% \\
+Inner validation fraction & 20\% of outer training \\
+Neural width / latent size & 64 / 16 \\
+Batch size & 1024 \\
+Neural epoch cap / latent AE epochs & 15 / 10 \\
+Learning rates (main / adversarial) & 0.001 / 0.0003 \\
+Early stopping / validation probe & 5 epochs; 512 rows, 24 draws \\
+Diffusion training schedule & 64 cosine timesteps \\
+Candidate DDIM steps & 12, 20 \\
+Random Forest classifier & 40 trees, max depth 16 \\
+Final stochastic draw count & 100 \\
+Energy pair sample count & 16 \\
+Pilot budget & 2,000 total W measurements \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For each neural model, validation energy is computed on a fixed subset of up to 512 measured validation connections, with 24 draws. The best validation checkpoint is selected and the full final test evaluation uses 100 draws. The final configuration uses early stopping with patience five. Diffusion step counts are benchmarked on validation only. Separate random streams are used for sampling, training, PIT and energy-pair sampling.
+
+The lightweight run used the existing uv-managed Python 3.10 research environment, PyTorch 2.6.0 with CUDA 12.4, on an NVIDIA RTX 3050 Ti Laptop GPU (4 GB). All five model forward and generation paths, schema and output-domain checks, conditioning paths, checkpoint compatibility checks, and metric unit examples passed in the successful smoke run. Its 35 neural and 49 baseline combinations were excluded from final results.
+
+\section{How to read the statistical evaluation}
+
+One observation of \(W_i\) is available for each held-out connection. The generator supplies a finite ensemble. The following metrics evaluate different properties of that ensemble.
+
+\begin{table}[H]
+\centering
+\caption{Interpretation of the evaluation metrics.}
+\small
+\begin{tabular}{L{0.22\linewidth}L{0.55\linewidth}L{0.14\linewidth}}
+\toprule
+Metric & Question it answers & Target \\
+\midrule
+Randomized PIT KS and $W_1$ & Are observed values spread uniformly through their predictive distributions? & Lower \\
+90\% coverage & How often is the observed feature inside its nominal 90\% prediction interval? & 0.90 \\
+Interval width and interval score & How sharp are intervals, and how costly are missed observations? & Lower at good coverage \\
+CRPS & How close is the whole generated one-feature distribution to the observed value? & Lower \\
+Brier score & How close is the binary feature's predicted probability to the outcome? & Lower \\
+Energy score & How well does a generated joint 32-feature distribution match the observed vector? & Lower \\
+MAE, RMSE, MSE, \(R^2\) & How accurate is a single prediction or the ensemble mean? & Lower error; higher \(R^2\) \\
+Marginal KS and Wasserstein & How similar are the pooled observed and generated feature distributions? & Lower \\
+Correlation error & How well are pairwise feature relationships preserved? & Lower \\
+ROC-AUC & How often does the classifier rank an attack above a normal connection? & Higher \\
+Average precision & How well does the classifier find attacks across precision-recall thresholds? & Higher \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Randomized ensemble rank and PIT}
+
+For a fixed observed feature value \(w\), count draws smaller than and equal to it:
+\[
+L=\sum_{m=1}^M\mathbf{1}\{\widehat w^{(m)}<w\},\qquad
+E=\sum_{m=1}^M\mathbf{1}\{\widehat w^{(m)}=w\}.
+\]
+Draw \(K\) uniformly from the integers \(0,\ldots,E\), and \(V\sim U(0,1)\) independently. The randomized probability integral transform (PIT) is
+\begin{equation}
+U=\frac{L+K+V}{M+1}.
+\label{eq:pit}
+\end{equation}
+
+This handles discrete ties, which frequently arise for zero-heavy features. Equality is evaluated on the common projected raw feature representation. Under an exchangeable observed and generated ensemble, \(U\) should be uniformly distributed on \([0,1]\).
+
+For illustration, suppose 40 of 100 generated values fall below the actual value and five exactly equal it. The observed rank is randomly placed among the six tied positions, and jitter \(V\) gives a continuous PIT value near the lower-middle portion of the distribution.
+
+The Kolmogorov--Smirnov distance (KS) and one-dimensional Wasserstein distance \(W_1\) compare the observed PIT distribution with uniformity:
+\[
+d_{\mathrm{KS}}=\sup_{u\in[0,1]}|\widehat F_U(u)-u|,\qquad
+W_1=\int_0^1|\widehat F_U(u)-u|\,du.
+\]
+A flat PIT histogram and an empirical CDF close to the diagonal are desirable. A peak at the low end indicates observations often occur below the generated distribution; a peak at the high end indicates the reverse. Marginal PIT is a one-feature check, so joint and conditional subgroup diagnostics accompany it.
+
+\subsection{Predictive intervals and sharpness}
+
+The central 90\% interval is
+\[
+[\ell_i,h_i]=[Q_{0.05}(\widehat W_i),Q_{0.95}(\widehat W_i)].
+\]
+Linear sample quantiles and inclusive boundaries are used. For \(n\) observed test rows,
+\[
+\mathrm{Coverage}_{90}
+=\frac1n\sum_{i=1}^n\mathbf 1\{\ell_i\le W_i\le h_i\},\qquad
+\mathrm{Width}_{90}=\frac1n\sum_{i=1}^n(h_i-\ell_i).
+\]
+Coverage error is observed coverage minus \(0.90\), and absolute coverage error uses its absolute value. With \(\alpha=0.10\), the interval score is
+\[
+\mathrm{IS}_{\alpha}(\ell,h;w)
+=(h-\ell)+\frac{2}{\alpha}(\ell-w)_+
+            +\frac{2}{\alpha}(w-h)_+,
+\]
+where \(a_+=\max(a,0)\).
+
+\sectionnote{An interval spanning nearly every possible feature value can have high coverage and still be uninformative. The interval score rewards narrow intervals that contain the observation and penalizes intervals that miss it. Discrete features often have coverage above nominal because interval endpoints can contain many ties.}
+
+\subsection{Continuous ranked probability score (CRPS)}
+
+The empirical CRPS for one expensive feature is
+\begin{equation}
+\mathrm{CRPS}
+=\frac1M\sum_{m=1}^M|\widehat w^{(m)}-w|
+-\frac{1}{2M^2}\sum_{m=1}^M\sum_{k=1}^M
+|\widehat w^{(m)}-\widehat w^{(k)}|.
+\label{eq:crps}
+\end{equation}
+The first term penalizes draws far from the observation. The ensemble-distance term rewards appropriate spread. Lower is better. The implementation uses an equivalent efficient sorted-draw calculation.
+
+An illustrative ensemble with draws 0 and 2 and observed value 1 has mean absolute draw error 1 and CRPS \(1-0.5=0.5\). The notebook checked this example. For a single point prediction, CRPS reduces to absolute error.
+
+\subsection{Binary reliability and joint energy}
+
+For a binary W feature, with ensemble event probability \(\widehat p_i\), the Brier score is
+\[
+\mathrm{Brier}=\frac1n\sum_i(\widehat p_i-w_i)^2.
+\]
+For example, a prediction probability of 0.8 for an event that occurs contributes \(0.04\). Reliability plots compare predicted event probabilities with observed frequencies.
+
+A generator should also preserve interactions between expensive features. The energy score evaluates whole vectors:
+\begin{equation}
+\mathrm{ES}
+=\frac1M\sum_m\left\|
+\frac{\widehat W^{(m)}-W}{s}
+\right\|_2
+-\frac{1}{2M^2}\sum_{m,k}\left\|
+\frac{\widehat W^{(m)}-\widehat W^{(k)}}{s}
+\right\|_2.
+\label{eq:energy}
+\end{equation}
+The division is element-by-element using measured-fit raw-scale standard deviations \(s\). In this experiment the second term is estimated with 16 random distinct-index pairs per row, including the factor \((M-1)/M\) to match the finite-ensemble expression. Correlation error additionally compares the observed and generated marginal correlation matrices using one independent joint draw per held-out connection. Pooled marginal distributions use all ensemble draws.
+
+\subsection{Point errors, normalization and subgroup analysis}
+
+Let \(\overline w_i=M^{-1}\sum_m\widehat w_i^{(m)}\). Point accuracy is summarized by
+\[
+\mathrm{MAE}=\frac1n\sum_i|\overline w_i-w_i|,\qquad
+\mathrm{MSE}=\frac1n\sum_i(\overline w_i-w_i)^2,\qquad
+\mathrm{RMSE}=\sqrt{\mathrm{MSE}},
+\]
+and \(R^2=1-\mathrm{SSE}/\mathrm{SST}\) when the observed feature varies. Discrete accuracy is based on appropriately rounded point predictions. Constant or undefined statistics are separately flagged. A macro-normalized score averages per-feature scores divided by their measured-fit scale, with training constants omitted. This avoids averaging bytes, counts and rates in incompatible raw units.
+
+Results are reported overall, by normal/attack class, by supported X strata (protocol and training-derived duration bins), and with an equal normal/attack summary. The equal-class macro summary averages the two class-level metrics using equal weights, regardless of prevalence.
+
+\subsection{Predictive ROC-AUC and precision-recall measures}
+
+ROC-AUC measures the ranking of predicted attack scores \(S(X)\):
+\[
+\mathrm{AUC}
+=P(S_{\mathrm{attack}}>S_{\mathrm{normal}})
++\tfrac12P(S_{\mathrm{attack}}=S_{\mathrm{normal}}).
+\]
+For example, an AUC of \(0.94\) means that approximately 94\% of random attack-normal pairs are ranked in the correct order, with tied pairs receiving half credit.
+
+Average precision summarizes the precision-recall curve, whose reference level for random ranking is attack prevalence. At a validation-selected classification threshold, let TP, FP, TN and FN count detected attacks, false alerts, correctly recognized normal connections, and missed attacks:
+\[
+\begin{aligned}
+\mathrm{Precision}&=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FP}},&
+\mathrm{Recall}&=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FN}},\\
+\mathrm{Specificity}&=\frac{\mathrm{TN}}{\mathrm{TN}+\mathrm{FP}},&
+F_1&=\frac{2\,\mathrm{Precision}\,\mathrm{Recall}}
+{\mathrm{Precision}+\mathrm{Recall}},\\
+\mathrm{Balanced\ accuracy}&=\tfrac12(\mathrm{Recall}+\mathrm{Specificity}).
+\end{aligned}
+\]
+Thresholds are chosen on validation using the maximum difference between true-positive and false-positive rates. ROC-AUC and average precision require both classes; class-specific errors are supplied through recall and specificity.
+
+\clearpage
+\section{Phase 2 results -- original five inexpensive features}
+
+\subsection{Comparison of stochastic generators}
+
+\begin{table}[H]
+\centering
+\caption{Phase 2 stochastic model results. CRPS and width are normalized; means and sample standard deviations use the five repeated splits. Coverage is in percent.}
+\label{tab:p2}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Model & CRPS & Energy & PIT KS & Coverage (\%) & Width \\
+\midrule
+Empirical & 0.219 \(\pm\) 0.003 & 2.683 \(\pm\) 0.040 & 0.007 \(\pm\) 0.001 & 97.6 \(\pm\) 0.1 & 1.213 \\
+CVAE & 0.286 \(\pm\) 0.007 & 3.133 \(\pm\) 0.033 & 0.217 \(\pm\) 0.018 & 88.0 \(\pm\) 0.3 & 1.054 \\
+CGAN & 0.395 \(\pm\) 0.083 & 3.891 \(\pm\) 0.362 & 0.266 \(\pm\) 0.077 & 76.3 \(\pm\) 16.1 & 0.970 \\
+WGAN-GP & 0.228 \(\pm\) 0.003 & 2.681 \(\pm\) 0.052 & 0.159 \(\pm\) 0.005 & 94.1 \(\pm\) 0.5 & 0.925 \\
+U-Net diffusion & 2.237 \(\pm\) 0.447 & 35.523 \(\pm\) 7.373 & 0.503 \(\pm\) 0.023 & 75.4 \(\pm\) 7.1 & 16.510 \\
+Latent diffusion & 0.631 \(\pm\) 0.177 & 8.377 \(\pm\) 2.602 & 0.291 \(\pm\) 0.009 & 99.7 \(\pm\) 0.4 & 8.577 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Empirical joint sampling.} The simplest stochastic baseline has the best mean normalized CRPS (0.2191) and PIT KS (0.0075), plus a correlation error of 0.0139. It generates realistic class-level W combinations by sampling whole measured training rows. Its X-independent conditioning limits what can be learned about individual X-specific distributions, so its success establishes a strong reference.
+
+\textbf{WGAN-GP.} The generator achieves joint energy 2.6809, almost identical to empirical sampling's 2.6827. It has a CRPS of 0.2276 and mean normalized width of 0.9248. The five energy values vary by a sample SD of 0.0517, indicating relatively consistent behaviour within these repeated holdouts.
+
+\textbf{CVAE.} Mean 90\% interval coverage of 87.95\% is close to the intended nominal level, with energy 3.1332 and normalized CRPS 0.2864. This shows a reasonable trade-off between sharpness and calibration. The class-wise analysis later reveals that pooled coverage conceals substantially different normal and attack results.
+
+\textbf{CGAN.} Coverage is 76.29\% and PIT KS is 0.2662. The intervals frequently miss actual features, and split-level coverage varies appreciably (sample SD about 16.13 percentage points). This suggests unstable calibration for the tested configuration.
+
+\textbf{Diffusion models.} The U-Net diffusion generator has joint energy 35.5226 and normalized CRPS 2.2366. Latent diffusion improves on direct diffusion in these scores, but its coverage of 99.67\% comes with mean normalized width 8.5772. Both have substantial errors in the joint feature distributions under the lightweight training and sampler configurations.
+
+\subsection{Traditional point-prediction baselines}
+
+\begin{table}[H]
+\centering
+\caption{Phase 2 deterministic point predictions. CRPS reduces to absolute error for one draw.}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Model & Normalized MAE & Joint energy & Brier & Correlation error \\
+\midrule
+RF & 0.291 \(\pm\) 0.002 & 3.283 \(\pm\) 0.036 & 0.0162 & 0.1574 \\
+MLP & 0.294 \(\pm\) 0.002 & 3.314 \(\pm\) 0.047 & 0.0175 & 0.2223 \\
+Class median & 0.296 \(\pm\) 0.003 & 3.702 \(\pm\) 0.051 & 0.0471 & 0.6754 \\
+Median & 0.374 \(\pm\) 0.002 & 4.968 \(\pm\) 0.039 & 0.1048 & \na \\
+Class mean & 0.379 \(\pm\) 0.003 & 3.791 \(\pm\) 0.043 & 0.0471 & 0.7840 \\
+Mean & 0.495 \(\pm\) 0.002 & 4.624 \(\pm\) 0.036 & 0.1048 & \na \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Random Forest achieves the lowest mean normalized point MAE among the deterministic baselines (0.2914), followed closely by the MLP (0.2940) and class median (0.2962). The MLP reached its configured iteration limit and issued convergence warnings. The point baselines can offer useful predictions of typical W values. Stochastic-model interval and PIT metrics are unavailable for the single-vector baselines and are left unreported.
+
+\subsection{Feature-level and visual diagnostics}
+
+\begin{table}[H]
+\centering
+\caption{Representative Phase 2 marginal means and calibration values, averaged across splits. Each row is one expensive feature in its original units.}
+\footnotesize
+\begin{tabular}{lrrrrrr}
+\toprule
+Feature & Model & Observed mean & Generated mean & CRPS & Cov. (\%) & PIT KS \\
+\midrule
+\texttt{logged\_in} & Empirical & 0.41 & 0.40 & 0.134 & 98.9 & 0.009 \\
+\texttt{logged\_in} & CVAE & 0.41 & 0.35 & 0.174 & 100.0 & 0.077 \\
+\texttt{logged\_in} & WGAN-GP & 0.41 & 0.51 & 0.149 & 96.6 & 0.092 \\
+\midrule
+\texttt{count} & Empirical & 82.96 & 83.32 & 44.201 & 94.3 & 0.018 \\
+\texttt{count} & CVAE & 82.96 & 36.37 & 59.545 & 76.1 & 0.201 \\
+\texttt{count} & WGAN-GP & 82.96 & 80.65 & 45.081 & 81.5 & 0.087 \\
+\midrule
+\texttt{serror\_rate} & Empirical & 0.26 & 0.26 & 0.128 & 98.4 & 0.004 \\
+\texttt{serror\_rate} & CVAE & 0.26 & 0.25 & 0.190 & 67.2 & 0.453 \\
+\texttt{serror\_rate} & WGAN-GP & 0.26 & 0.31 & 0.122 & 93.3 & 0.244 \\
+\midrule
+\texttt{dst\_host\_srv\_count} & Empirical & 120.12 & 119.32 & 36.028 & 94.6 & 0.012 \\
+\texttt{dst\_host\_srv\_count} & CVAE & 120.12 & 74.49 & 65.028 & 69.4 & 0.256 \\
+\texttt{dst\_host\_srv\_count} & WGAN-GP & 120.12 & 98.42 & 36.543 & 84.3 & 0.172 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For instance, the observed mean of \texttt{count} was 82.96. Empirical sampling gave a generated mean of 83.32, WGAN-GP gave 80.65, and CVAE gave 36.37. The CVAE underestimation helps explain why the global distribution metrics should be inspected feature by feature.
+
+\begin{figure}[H]
+\centering
+\plotfile{split_42/P2_reference/CVAE/pit.png}
+\caption{PIT histograms (top) and empirical CDFs (bottom) for four representative expensive features in seed 42. The flat dotted line and diagonal dotted line show uniformity. The visible shape differences help identify bias or inadequate spread for normal and attack connections.}
+\label{fig:pit}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\plotfile{split_42/P2_reference/CVAE/actual_generated.png}
+\caption{Example observed and generated marginal distributions, with row-aligned actual values and ensemble means. The density plots describe pooled marginal behaviour; the scatterplots show the point agreement for individual rows.}
+\end{figure}
+
+
+\subsection{Calibration in specific inexpensive-feature groups}
+
+\begin{table}[H]
+\centering
+\caption{Illustrative subgroup calibration in Phase 2. Each cell shows empirical sampling / CVAE. Aggregate scores are averaged across five splits.}
+\small
+\begin{tabular}{lrrr}
+\toprule
+X subgroup & Normalized CRPS & PIT KS & Coverage (\%)\\
+\midrule
+TCP protocol & 0.1984 / 0.2933 & 0.0311 / 0.2232 & 98.13 / 87.27 \\
+UDP protocol & 0.2198 / 0.2058 & 0.1302 / 0.2831 & 95.83 / 93.11 \\
+ICMP protocol & 0.4932 / 0.3468 & 0.2680 / 0.3213 & 93.92 / 87.24 \\
+Duration bin 0 & 0.2014 / 0.2785 & 0.0179 / 0.2185 & 97.86 / 87.76 \\
+Duration bin 1 & 0.3999 / 0.3665 & 0.1493 / 0.2540 & 94.97 / 89.90 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Duration bins are derived from measured-fit X quantiles. The heavy concentration of duration at zero yields two supported strata in this configuration. The empirical sampler's pooled PIT KS of 0.0075 is very small, whereas its PIT KS within ICMP is 0.2680 and in the longer-duration bin is 0.1493. CVAE also achieves better normalized CRPS than empirical sampling in the ICMP and longer-duration groups. This illustrates why pooled calibration can conceal dependence on X. The full subgroup and sparse-group counts remain in the numeric results.
+
+\subsection{Historical Phase 2 context}
+
+The adjacent previous research project contains a completed five-split Phase 2 evaluation. Its historical joint-energy means are shown separately as provenance. The saved previous implementation and training profile differ from the new notebook, so these values describe their respective historical procedures.
+
+\begin{table}[H]
+\centering
+\caption{Historical Phase 2 energy scores from the earlier project and new final lightweight scores.}
+\small
+\begin{tabular}{lrr}
+\toprule
+Model & Historical mean $\pm$ SD & Final mean $\pm$ SD\\
+\midrule
+Empirical & 2.682 $\pm$ 0.040 & 2.683 $\pm$ 0.040\\
+CVAE & 2.535 $\pm$ 0.032 & 3.133 $\pm$ 0.033\\
+CGAN & 2.707 $\pm$ 0.063 & 3.892 $\pm$ 0.362\\
+WGAN-GP & 6.409 $\pm$ 0.595 & 2.681 $\pm$ 0.052\\
+U-Net diffusion & 60.046 $\pm$ 11.436 & 35.523 $\pm$ 7.373\\
+Latent diffusion & 2.475 $\pm$ 0.068 & 8.377 $\pm$ 2.602\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent The historical column comes from the earlier project's saved result file.
+\begin{quote}\small
+\sourcefile{experiments/phase2/results/model_comparison.csv}
+\end{quote}
+ The previous evaluations and checkpoints have been preserved. The remaining Phase 3 comparisons all use the current final notebook artifacts.
+
+\subsection{Initial predictive value of actual W}
+
+The Phase 2 Random Forest using the original five X features reaches mean held-out ROC-AUC 0.6520. When supplied with actual measured W, it reaches 0.9995. The corresponding improvement of about 0.3475 is large. The expensive features contain substantial additional information useful for distinguishing attacks in this benchmark.
+
+\section{Phase 3A -- finding a middle ground for X}
+
+\subsection{Validation-only feature selection rule}
+
+The research question was whether inexpensive predictors could provide moderate discrimination while leaving meaningful room for improvement from actual W. The forward-addition search starts with the five Phase 2 predictors and tests every remaining candidate at each step. At each stage it trains two Random Forests, using X and X plus actual W respectively.
+
+For each candidate we compute
+\[
+\Delta\mathrm{AUC}=\mathrm{AUC}_{X,W_{\mathrm{actual}}}-\mathrm{AUC}_X.
+\]
+The operational validation objectives are
+\[
+0.75\le \mathrm{AUC}_X\le0.85,\qquad
+\Delta\mathrm{AUC}\ge0.05,\qquad
+\mathrm{AUC}_{X,W_{\mathrm{actual}}}\le0.95.
+\]
+Among qualifying candidates, the rule prioritizes fewer added features, closeness to 0.80 and larger AUC improvement. If no candidate qualifies, it minimizes the sum of constraint violations, using deterministic tie-breaks. Selection runs independently within each split's outer training partition.
+
+\subsection{Candidate results and selected mapping}
+
+\begin{table}[H]
+\centering
+\caption{Mean validation AUCs during the forward feature-addition search. Every listed candidate was evaluated in all five splits.}
+\label{tab:forward}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Step & Cumulative addition & X AUC & Oracle AUC & Delta AUC \\
+\midrule
+0 & Base & 0.6557 & 0.9995 & 0.3438 \\
+1 & \texttt{service} & 0.9646 & 0.9996 & 0.0350 \\
+1 & \texttt{flag} & 0.9568 & 0.9995 & 0.0427 \\
+1 & \texttt{src\_bytes} & 0.9783 & 0.9998 & 0.0215 \\
+1 & \texttt{dst\_bytes} & 0.9362 & 0.9997 & 0.0635 \\
+2 & \texttt{dst\_bytes} + \texttt{service} & 0.9892 & 0.9997 & 0.0105 \\
+2 & \texttt{dst\_bytes} + \texttt{flag} & 0.9826 & 0.9997 & 0.0171 \\
+2 & \texttt{dst\_bytes} + \texttt{src\_bytes} & 0.9810 & 0.9998 & 0.0188 \\
+3 & \texttt{dst\_bytes} + \texttt{src\_bytes} + \texttt{service} & 0.9977 & 0.9998 & 0.0022 \\
+3 & \texttt{dst\_bytes} + \texttt{src\_bytes} + \texttt{flag} & 0.9912 & 0.9998 & 0.0086 \\
+4 & \texttt{dst\_bytes} + \texttt{src\_bytes} + \texttt{flag} + \texttt{service} & 0.9981 & 0.9998 & 0.0017 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Starting with the original five features, validation AUC is about 0.656. Adding any of the four candidates gives a large increase, and the measured-W oracle already approaches 1. Consequently, none of the evaluated add-back mappings qualifies under all three research constraints.
+
+\begin{table}[H]
+\centering
+\caption{Validation-selected feature addition in each split.}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Seed & Added feature & X AUC & Oracle AUC & Delta AUC & Qualified? \\
+\midrule
+42 & \texttt{dst\_bytes} & 0.9343 & 0.9997 & 0.0654 & No \\
+123 & \texttt{dst\_bytes} & 0.9352 & 0.9997 & 0.0645 & No \\
+2026 & \texttt{dst\_bytes} & 0.9325 & 0.9997 & 0.0672 & No \\
+3407 & \texttt{dst\_bytes} & 0.9377 & 0.9997 & 0.0620 & No \\
+7777 & \texttt{dst\_bytes} & 0.9410 & 0.9997 & 0.0587 & No \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All five repetitions select \texttt{dst\_bytes} as the closest compromise. Its validation AUC ranges from 0.9325 to 0.9410 and its gain from W ranges from 0.0587 to 0.0672. The oracle ceiling is exceeded in every split.
+
+The selected feature mapping is therefore
+\[
+X_{\mathrm{selected}}=
+(\texttt{duration},\texttt{protocol\_type},\texttt{land},
+\texttt{wrong\_fragment},\texttt{urgent},\texttt{dst\_bytes}).
+\]
+It is frozen for the primary rarity and pilot experiments. The different conditioning dimension requires fresh fitted generators.
+
+\begin{figure}[H]
+\centering
+\plotfile{feature_selection.png}
+\caption{Validation feature-addition trajectories, oracle trade-off and incremental AUC. The green band shows the desired X-only range. The oracle AUC points are near one. Individual points and trajectories reflect the five holdouts.}
+\label{fig:feature}
+\end{figure}
+
+\subsection{Final held-out discrimination}
+
+\begin{table}[H]
+\centering
+\caption{Random Forest ROC-AUC at the original, selected and all-nine mappings. Means and sample SDs use held-out test scores from five repetitions.}
+\small
+\begin{tabular}{lrrr}
+\toprule
+X mapping & X AUC & Actual-W oracle AUC & Delta AUC \\
+\midrule
+Original five & 0.6520 \(\pm\) 0.0023 & 0.9995 \(\pm\) 0.00005 & 0.3475 \(\pm\) 0.0022 \\
+Selected six & 0.9377 \(\pm\) 0.0033 & 0.9997 \(\pm\) 0.00003 & 0.0620 \(\pm\) 0.0034 \\
+All nine & 0.9981 \(\pm\) 0.0001 & 0.9998 \(\pm\) 0.00004 & 0.0017 \(\pm\) 0.0001 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Adding \texttt{dst\_bytes} improves mean held-out X-only ROC-AUC from 0.6520 to 0.9377. Actual W increases the selected-mapping AUC to 0.9997, a gain of about 0.0620. With all nine inexpensive features, mean X-only AUC is 0.9981, leaving much less additional measured-W improvement (about 0.0017).
+
+For logistic regression, the original mapping's mean X-only AUC is 0.6111 and the measured-W oracle AUC is 0.9744. The selected mapping yields 0.9066 and 0.9813 respectively. These secondary results show that the strength of discrimination depends on the classifier family as well as the features.
+
+\subsection{Did more informative X improve generation?}
+
+\begin{table}[H]
+\centering
+\caption{Matched natural test comparisons between the original and selected X mappings. Lower CRPS, PIT KS and energy are preferable.}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & P2 CRPS & P3 CRPS & P2 energy & P3 energy & P2 PIT KS & P3 PIT KS \\
+\midrule
+Empirical & 0.2191 & 0.2191 & 2.683 & 2.683 & 0.0075 & 0.0075 \\
+CVAE & 0.2864 & 0.2433 & 3.133 & 2.806 & 0.2167 & 0.1886 \\
+CGAN & 0.3954 & 0.3185 & 3.891 & 3.403 & 0.2662 & 0.2324 \\
+WGAN-GP & 0.2276 & 0.2161 & 2.681 & 2.602 & 0.1592 & 0.1504 \\
+U-Net diffusion & 2.2366 & 2.2276 & 35.523 & 33.062 & 0.5029 & 0.5099 \\
+Latent diffusion & 0.6314 & 0.5789 & 8.377 & 7.978 & 0.2910 & 0.2788 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The strongest consistent improvement is seen for CVAE. Its mean normalized CRPS drops by 0.0431, mean energy drops by 0.3268 and PIT KS drops by 0.0281. All five matched differences in these metrics are negative. CGAN and WGAN-GP also show improvements in the main aggregate scores, with WGAN-GP's full selected-mapping energy of 2.6019. The empirical class-conditional sampler remains identical because it uses Y alone for sampling. Diffusion results show greater variation across splits.
+
+\section{Phase 3B -- simulating rare attacks}
+
+\subsection{Constructing the 10\% and 5\% populations}
+
+Given \(N_0\) normal connections in a partition and target attack fraction \(p\), the desired number of attack rows is
+\[
+N_1^*=\operatorname{round}\left(\frac{pN_0}{1-p}\right).
+\]
+This follows from solving \(N_1/(N_0+N_1)=p\). We retain all normals and sample complete attack groups without replacement within the already assigned partition. The same seeded group ordering creates nested 5\% and 10\% subsets. Group integrity can cause small differences from the desired counts.
+
+\begin{table}[H]
+\centering
+\caption{Average actual counts and achieved prevalence by population and partition, over five splits. Counts are means and may be fractional.}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Population & Partition & Total & Normal & Attack & Prevalence \\
+\midrule
+natural & train & 95066.8 & 49331.0 & 45735.8 & 48.109\% \\
+natural & val & 23756.0 & 12321.2 & 11434.8 & 48.134\% \\
+natural & test & 29694.2 & 15401.8 & 14292.4 & 48.132\% \\
+rare10 & train & 54812.2 & 49331.0 & 5481.2 & 10.000\% \\
+rare10 & val & 13690.4 & 12321.2 & 1369.2 & 10.001\% \\
+rare10 & test & 17112.8 & 15401.8 & 1711.0 & 9.998\% \\
+rare5 & train & 51926.8 & 49331.0 & 2595.8 & 4.999\% \\
+rare5 & val & 12969.8 & 12321.2 & 648.6 & 5.001\% \\
+rare5 & test & 16212.2 & 15401.8 & 810.4 & 4.999\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Across rare10 partitions the achieved proportion ranges approximately from 0.09998 to 0.10002. Across rare5 partitions it ranges from 0.04994 to 0.05008. Every test partition preserves the original group separation and the corresponding normal connections. Exact counts, original source and subtype counts are saved in the manifests.
+
+\begin{figure}[H]
+\centering
+\plotfile{prevalence.png}
+\caption{Achieved attack proportions within each training, validation and test partition. Group-aware sampling closely reaches the three intended populations.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Representation of the most frequent attack subtypes in the natural and rare training populations. The pool count is exact and training counts are averaged across splits. Other subtypes remain in the saved manifests.}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Attack subtype & Pool count & Natural train & Rare10 train & Rare5 train \\
+\midrule
+\texttt{neptune} & 45,871 & 29372.6 & 3507.8 & 1667.0 \\
+\texttt{satan} & 4,368 & 2798.2 & 329.2 & 148.4 \\
+\texttt{ipsweep} & 3,740 & 2381.2 & 297.2 & 146.6 \\
+\texttt{smurf} & 3,311 & 2119.2 & 250.6 & 117.4 \\
+\texttt{portsweep} & 3,088 & 1970.8 & 226.4 & 99.8 \\
+\texttt{nmap} & 1,566 & 1016.4 & 125.6 & 59.4 \\
+\texttt{back} & 1,315 & 852.8 & 105.8 & 50.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Reducing prevalence also reduces the support available for specific attack subtypes. The resulting rarity simulation therefore changes training population composition and sample size together.
+
+\subsection{Classification when attacks are rare}
+
+\begin{table}[H]
+\centering
+\caption{Mean held-out Random Forest discrimination on the three full-measurement populations.}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Population & X AUC & X AP & Oracle AUC & Oracle AP \\
+\midrule
+Natural & 0.9377 & 0.8860 & 0.9997 & 0.9996 \\
+10\% attacks & 0.9361 & 0.5116 & 0.9991 & 0.9951 \\
+5\% attacks & 0.9359 & 0.3522 & 0.9989 & 0.9908 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The X-only ROC-AUC remains close to 0.936 as attacks become rare. Average precision decreases substantially, from 0.8860 at natural prevalence to 0.5116 at 10\% attacks and 0.3522 at 5\%. The prevalence reference itself also decreases, from approximately 0.4813 to 0.10 or 0.05.
+
+\sectionnote{Consider 1,000 connections at 5\% attacks, containing about 50 attacks and 950 normal connections. Using the observed X-only mean recall of 98.67\% and specificity of 84.96\%, about 49 attacks would be detected and about 143 normal connections would raise false alerts. Only about one quarter of alerts would be genuine attacks. The example illustrates why a strong ROC-AUC can coexist with a difficult precision-recall trade-off in a rare-event population.}
+
+The actual-W oracle remains strong in these full-measurement scenarios. The 5\% full-measurement oracle achieves mean ROC-AUC 0.9989 and average precision 0.9908. All classifier inputs are observed feature values.
+
+
+\begin{table}[H]
+\centering
+\caption{Mean matched classification results on common rare test populations. Natural-trained and rare-trained references use the same test connections within each severity level.}
+\small
+\begin{tabular}{llrrrr}
+\toprule
+Test prevalence & Fit population & X AUC & X AP & Oracle AUC & Oracle AP\\
+\midrule
+10\% & Natural & 0.9380 & 0.5059 & 0.9996 & 0.9973\\
+10\% & Rare10 & 0.9361 & 0.5116 & 0.9991 & 0.9951\\
+5\% & Natural & 0.9378 & 0.3492 & 0.9996 & 0.9952\\
+5\% & Rare5 & 0.9359 & 0.3522 & 0.9989 & 0.9908\\
+\bottomrule
+\end{tabular}
+\end{table}
+On matched rare test rows, natural-trained and rare-trained X classifiers have similar ROC-AUC. Actual-W oracle performance declines slightly after rare-population training, particularly average precision at 5\%. These comparisons distinguish training-population changes from changes in the test population.
+
+\subsection{Generative results under rare-population training}
+
+Comparing averages from natural and rare test populations directly can be misleading, because normals receive more weight in rare populations. The natural-prevalence-trained model was therefore also evaluated on the same held-out rare rows used by each rare-trained model.
+
+\begin{table}[H]
+\centering
+\caption{Matched mean changes when training at rare prevalence, relative to natural-prevalence training with selected X and evaluation on the same rare test rows. Positive changes in these error scores indicate degradation.}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Model & 10\% CRPS & 10\% energy & 5\% CRPS & 5\% energy \\
+\midrule
+Empirical & +0.0333 & +0.368 & +0.0395 & +0.462 \\
+CVAE & +0.0656 & +0.875 & +0.0581 & +0.892 \\
+CGAN & +0.0853 & +0.859 & +0.0636 & +0.828 \\
+WGAN-GP & +0.0756 & +0.693 & +0.0682 & +0.660 \\
+U-Net diffusion & +0.7441 & +8.470 & +0.9008 & +16.995 \\
+Latent diffusion & -0.0806 & -2.788 & -0.0502 & -2.218 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For CVAE at 10\% attacks, mean normalized CRPS and energy increase by 0.0656 and 0.8752 respectively in the matched comparison. WGAN-GP also experiences increases in these scores at both rare prevalence levels. CVAE, CGAN, WGAN-GP, U-Net diffusion and empirical sampling have positive matched CRPS and energy differences in all five pairs at both rarity targets. Latent diffusion is an exception in its mean changes, with high absolute errors and less consistent split-level performance. Training-specific normalization is part of these comparisons.
+
+\section{Phase 3C -- the 2,000-connection pilot}
+
+\subsection{Measurement-budget design}
+
+In the pilot experiment, X and Y remain broadly known while only 2,000 connections have measured W for development. Each pilot is sampled only from its eligible natural or rare inner training population. The sample is stratified by class without replacement. Measured members of a duplicate group stay together in the internal fitting/validation partition.
+
+\begin{table}[H]
+\centering
+\caption{Actual measurement counts (means over split seeds). Full and pilot budgets include fitting and validation W.}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Scenario & Fit W & Validation W & Total measured W & Test rows \\
+\midrule
+P2 reference & 95066.8 & 23756.0 & 118822.8 & 29694.2 \\
+P3 feature & 95066.8 & 23756.0 & 118822.8 & 29694.2 \\
+P3 rare10 & 54812.2 & 13690.4 & 68502.6 & 17112.8 \\
+P3 rare5 & 51926.8 & 12969.8 & 64896.6 & 16212.2 \\
+P3 pilot natural & 1599.6 & 400.4 & 2000.0 & 29694.2 \\
+P3 pilot10 & 1600.6 & 399.4 & 2000.0 & 17112.8 \\
+P3 pilot5 & 1600.0 & 400.0 & 2000.0 & 16212.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every pilot has exactly 2,000 measured rows. Natural pilots contain 962 attacks and 1,038 normals. At 10\% prevalence they contain 200 attacks and 1,800 normals; at 5\% they contain 100 attacks and 1,900 normals. Internal fit counts range from 1,599 to 1,603 and validation counts from 397 to 401. These small deviations preserve duplicate-group integrity. W transformations, autoencoder training, generator fitting, and W-dependent checkpoint selection use only the allocated measured rows.
+
+The held-out test W is available for benchmark evaluation. Test W does not enter fitting or tuning. Pilot and full training at the same prevalence use identical test IDs, identical X mapping and 100 draws per stochastic model.
+
+\subsection{Full versus pilot distribution accuracy}
+
+\begin{table}[H]
+\centering
+\caption{Mean normalized CRPS for each full-measurement scenario and its matched pilot, across all three prevalence levels. Lower values are preferable.}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Model & Natural full $\to$ pilot & Rare10 full $\to$ pilot & Rare5 full $\to$ pilot \\
+\midrule
+Empirical & \(0.219\to 0.275\) & \(0.196\to 0.275\) & \(0.194\to 0.251\) \\
+CVAE & \(0.243\to 0.957\) & \(0.254\to 0.845\) & \(0.239\to 0.781\) \\
+CGAN & \(0.319\to 1.209\) & \(0.341\to 1.146\) & \(0.311\to 0.985\) \\
+WGAN-GP & \(0.216\to 1.227\) & \(0.249\to 1.231\) & \(0.236\to 0.989\) \\
+U-Net diffusion & \(2.228\to 2.733\) & \(2.955\to 2.740\) & \(3.109\to 3.075\) \\
+Latent diffusion & \(0.579\to 0.974\) & \(0.507\to 0.848\) & \(0.539\to 0.781\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The empirical baseline is much more stable under the pilot measurement budget. CVAE, CGAN, WGAN-GP and latent diffusion show substantial deterioration in CRPS in all three pilot populations. Direct U-Net diffusion remains weak in absolute performance, and some of its pilot scores are lower than its already high full-measurement scores.
+
+\subsection{Primary comparison at 10\% attacks}
+
+\begin{table}[H]
+\centering
+\caption{Primary full versus pilot experiment at 10\% attack prevalence. Coverage is in percent. Each cell shows the full-measurement score and the pilot score on the same test population.}
+\label{tab:pilot10}
+\footnotesize
+\begin{tabular}{lrrrrr}
+\toprule
+Model & CRPS & Energy & PIT KS & Coverage (\%) & Width \\
+\midrule
+Empirical & 0.196 / 0.275 & 2.66 / 4.06 & 0.011 / 0.013 & 97.1 / 96.9 & 1.06 / 1.10 \\
+CVAE & 0.254 / 0.845 & 3.27 / 13.03 & 0.245 / 0.547 & 91.8 / 37.4 & 2.93 / 3.02 \\
+CGAN & 0.341 / 1.146 & 3.76 / 19.20 & 0.275 / 0.555 & 72.8 / 38.5 & 0.80 / 3.00 \\
+WGAN-GP & 0.249 / 1.231 & 2.96 / 20.94 & 0.190 / 0.560 & 93.0 / 38.5 & 0.99 / 3.00 \\
+U-Net diffusion & 2.955 / 2.740 & 41.64 / 29.32 & 0.585 / 0.508 & 71.4 / 85.8 & 16.24 / 10.62 \\
+Latent diffusion & 0.507 / 0.848 & 6.06 / 12.71 & 0.309 / 0.537 & 99.4 / 40.2 & 5.54 / 3.06 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The CVAE's normalized CRPS rises from 0.2541 to 0.8447. Its 90\% coverage falls from 91.80\% to 37.40\%, and joint energy increases from 3.2734 to 13.0284. The ensemble frequently misses actual values. CGAN, WGAN-GP and latent diffusion have increases in CRPS, PIT KS and energy in all five matched splits.
+
+Empirical sampling changes more gradually, with CRPS increasing from 0.1956 to 0.2747 and PIT KS from 0.0114 to 0.0130. Its energy also worsens when fewer measured rows are available (2.6617 to 4.0625). U-Net diffusion has the opposite energy direction in the primary contrast (41.6405 to 29.3176), with high absolute error and a broad normalized pilot interval width of 10.6225. This exception deserves care when interpreting model-specific improvements.
+
+\begin{figure}[H]
+\centering
+\plotfile{phase_comparison.png}
+\caption{Scenario comparisons of mean normalized CRPS, energy score, PIT KS and coverage versus normalized interval width. The markers show individual split variation. Well-calibrated predictions lie close to 90\% coverage while retaining useful sharpness.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\plotfile{split_42/P3_pilot10/CVAE/pit.png}
+\caption{PIT in the primary 10\% pilot scenario for CVAE, seed 42. Compare the stronger deviations from uniformity with the full Phase 2 diagnostic in Figure~\ref{fig:pit}.}
+\end{figure}
+
+The observed differences are descriptive properties of the configured procedure. The fixed batch size and epoch cap give the smaller pilot fewer gradient updates; pilot-specific normalization also changes scales. These choices accompany the reduced data support and help explain the deterioration. An optimization-budget sensitivity analysis under the same 2,000-measurement constraint would help separate these contributions.
+
+\subsection{AUC when the oracle is trained on pilot measurements}
+
+\begin{table}[H]
+\centering
+\caption{Full and pilot predictive references on the same held-out populations. X-only classifiers use the broader known X,Y fitting pool. The actual-W classifier uses either full or pilot W measurements.}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Scenario & X AUC & X AP & Oracle AUC & Oracle AP \\
+\midrule
+P3 feature & 0.9377 & 0.8860 & 0.9997 & 0.9996 \\
+P3 pilot natural & 0.9377 & 0.8860 & 0.9965 & 0.9965 \\
+P3 rare10 & 0.9361 & 0.5116 & 0.9991 & 0.9951 \\
+P3 pilot10 & 0.9361 & 0.5116 & 0.9917 & 0.9631 \\
+P3 rare5 & 0.9359 & 0.3522 & 0.9989 & 0.9908 \\
+P3 pilot5 & 0.9359 & 0.3522 & 0.9874 & 0.9274 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Actual measured W remains strongly predictive after training the corresponding oracle on pilot measurements. The pilot-oracle AUC is 0.9965, 0.9917 and 0.9874 at natural, 10\% and 5\% prevalence, respectively. In the rarest pilot, average precision is 0.9274. For comparison, the full-W oracle evaluated at 5\% prevalence obtains 0.9989 ROC-AUC and average precision 0.9908.
+
+\begin{figure}[H]
+\centering
+\plotfile{classification_curves.png}
+\caption{Representative ROC and precision-recall curves and a validation-threshold confusion matrix for the primary pilot setting. The ROC curve shows attack detection versus false-positive rate; the PR curve highlights performance under class imbalance.}
+\end{figure}
+
+\section{Normal-versus-attack generative performance}
+
+\begin{table}[H]
+\centering
+\caption{Phase 2 class-wise normalized CRPS, energy and 90\% coverage for stochastic generators, averaged across five splits.}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Model & CRPS normal/attack & Energy normal/attack & Coverage N/A (\%) \\
+\midrule
+Empirical & 0.148 / 0.296 & 2.196 / 3.207 & 97.0 / 98.3 \\
+CVAE & 0.222 / 0.355 & 2.634 / 3.671 & 93.8 / 81.7 \\
+CGAN & 0.341 / 0.454 & 3.423 / 4.397 & 77.5 / 74.9 \\
+WGAN-GP & 0.165 / 0.295 & 2.250 / 3.146 & 95.3 / 92.7 \\
+U-Net diffusion & 2.182 / 2.295 & 35.066 / 36.015 & 75.1 / 75.7 \\
+Latent diffusion & 0.642 / 0.620 & 9.214 / 7.475 & 99.9 / 99.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Normal connections generally have lower CRPS. CVAE's normal CRPS is 0.2222 compared with 0.3555 for attacks, and its normal coverage is 93.77\% versus 81.68\% for attacks. WGAN-GP and empirical sampling also show a substantial normal/attack difference. Latent diffusion is an exception in Phase 2 CRPS, with a somewhat lower attack error, but its joint scores remain considerably larger.
+
+\begin{table}[H]
+\centering
+\caption{Primary rarity and pilot class-wise normalized CRPS. The equal-class score gives normal and attack connections equal weight.}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Model & Full normal/attack & Pilot normal/attack & Equal-class full/pilot \\
+\midrule
+Empirical & 0.169 / 0.431 & 0.254 / 0.462 & 0.300 / 0.358 \\
+CVAE & 0.211 / 0.647 & 0.798 / 1.265 & 0.429 / 1.031 \\
+CGAN & 0.281 / 0.886 & 1.096 / 1.592 & 0.583 / 1.344 \\
+WGAN-GP & 0.198 / 0.703 & 1.182 / 1.670 & 0.451 / 1.426 \\
+U-Net diffusion & 2.963 / 2.883 & 2.746 / 2.683 & 2.923 / 2.715 \\
+Latent diffusion & 0.489 / 0.667 & 0.803 / 1.250 & 0.578 / 1.026 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At 10\% attacks the full-W WGAN-GP has normal CRPS 0.198 and attack CRPS 0.703. Overall CRPS is about 0.249 because approximately 90\% of the population is normal. Giving the two classes equal weight yields approximately 0.451. Thus, a favourable overall average in a rare population can conceal substantially worse attack-class generation.
+
+Small attack samples in the pilot exacerbate this challenge. CVAE in the 10\% pilot has mean CRPS of 0.798 for normal rows and 1.265 for attack rows. Class-specific evaluation is therefore essential for a measurement-acquisition strategy that needs to account for attack connections.
+
+\section{Phase 2 versus Phase 3 -- matched differences and sensitivity}
+
+\subsection{Matched changes across the seven scenarios}
+
+The matched comparisons use the same held-out rows within each pair. For a metric \(m\), the difference for split \(r\) is
+\[
+d_r=m_{\mathrm{revised},r}-m_{\mathrm{reference},r},
+\qquad
+\overline d=\frac{1}{5}\sum_{r=1}^{5}d_r.
+\]
+Its sample standard deviation is
+\[
+s_d=\sqrt{\frac{1}{4}\sum_{r=1}^{5}(d_r-\overline d)^2}.
+\]
+Positive differences indicate higher values in the revised scenario; for error scores such as CRPS and energy, negative differences are preferable. Repeated test partitions overlap.
+
+\begin{table}[H]
+\centering
+\caption{Mean matched differences in normalized CRPS for the six stochastic generators.}
+\footnotesize
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & Feature & Rarity 10\% & Rarity 5\% & Pilot natural & Pilot 10\% & Pilot 5\% \\
+\midrule
+Empirical & 0.0000 & +0.0333 & +0.0395 & +0.0556 & +0.0791 & +0.0567 \\
+CVAE & -0.0431 & +0.0656 & +0.0581 & +0.7138 & +0.5906 & +0.5411 \\
+CGAN & -0.0769 & +0.0853 & +0.0636 & +0.8904 & +0.8044 & +0.6740 \\
+WGAN-GP & -0.0115 & +0.0756 & +0.0682 & +1.0112 & +0.9823 & +0.7536 \\
+U-Net diffusion & -0.0090 & +0.7441 & +0.9008 & +0.5058 & -0.2147 & -0.0335 \\
+Latent diffusion & -0.0525 & -0.0806 & -0.0502 & +0.3953 & +0.3405 & +0.2415 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Mean matched differences in joint energy score. The feature comparison changes X at natural prevalence; rarity compares natural-trained with rare-trained models on common rare rows; pilot comparisons change measurement budget within a fixed population.}
+\footnotesize
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & Feature & Rarity 10\% & Rarity 5\% & Pilot natural & Pilot 10\% & Pilot 5\% \\
+\midrule
+Empirical & 0.000 & +0.368 & +0.462 & +1.000 & +1.401 & +1.047 \\
+CVAE & -0.327 & +0.875 & +0.892 & +10.717 & +9.755 & +8.548 \\
+CGAN & -0.489 & +0.859 & +0.828 & +15.066 & +15.441 & +11.732 \\
+WGAN-GP & -0.079 & +0.693 & +0.660 & +16.156 & +17.977 & +12.637 \\
+U-Net diffusion & -2.460 & +8.470 & +16.995 & -1.998 & -12.323 & -18.884 \\
+Latent diffusion & -0.399 & -2.788 & -2.218 & +5.782 & +6.650 & +4.772 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Feature addition.} CVAE shows improvement in normalized CRPS, PIT KS and energy in all five matched splits. WGAN-GP energy and PIT KS improve in all five pairs. Empirical sampling uses the same Y-conditioned sampling pool and identical draw stream for equivalent rows, so the feature contrast is zero.
+
+\textbf{Rarity.} Training on rare populations generally increases errors over the comparable natural-trained predictions on matched test rows. The measured-fit scaling can also differ, and rare training groups have fewer examples.
+
+\textbf{Limited measurement.} The pilot comparisons are the largest source of degradation for CVAE, CGAN, WGAN-GP and latent diffusion. Empirical sampling has consistently lower CRPS than these neural pilot models and is an important comparator. The exact performance of each fitted architecture and schedule depends on the measurement budget, subtype composition and optimization settings.
+
+\subsection{Sensitivity to feature-selection constraints and classifier family}
+
+The original feature selection used a 0.75--0.85 AUC band, minimum AUC gain 0.05 and oracle ceiling 0.95. The notebook re-ranked the already evaluated validation candidates under alternative delta and ceiling thresholds. All three evaluated rules chose \texttt{dst\_bytes} in all five splits, and zero of the five selected candidates qualified under each rule. The tested pairs \((\Delta_{\min},\mathrm{oracle\ ceiling})\) were \((0.05,0.95)\), \((0.03,0.98)\), and \((0.10,0.95)\). The candidate data and the logistic sensitivity results indicate that the desired middle ground is difficult to obtain with the tested feature sets.
+
+These results identify promising fitted models and feature mappings within the specified research procedure. They provide no direct estimate of optimal acquisition probabilities.
+
+\section{Further exploration -- all addition orders of flag, service and src\_bytes}
+
+\subsection{Purpose and design}
+
+After the main study, we explored the remaining three add-back fields \texttt{flag}, \texttt{service} and \texttt{src\_bytes} using only ROC-AUC calculations. The primary starting point here is the original five X predictors, so \texttt{dst\_bytes} is excluded from this exploration. A secondary comparison starts with the previously selected six X predictors, including \texttt{dst\_bytes}.
+
+There are \(3!=6\) addition orders:
+\[
+\begin{aligned}
+&\text{flag}\to\text{service}\to\text{src\_bytes},&
+&\text{flag}\to\text{src\_bytes}\to\text{service},\\
+&\text{service}\to\text{flag}\to\text{src\_bytes},&
+&\text{service}\to\text{src\_bytes}\to\text{flag},\\
+&\text{src\_bytes}\to\text{flag}\to\text{service},&
+&\text{src\_bytes}\to\text{service}\to\text{flag}.
+\end{aligned}
+\]
+These produce eight distinct feature sets per starting mapping, including the empty addition, three single additions, three pairs, and the set of all three. The same feature set is fitted in a canonical column order once per split. Its AUC is reused in every corresponding trajectory. This isolates feature-set effects from arbitrary column ordering.
+
+Both starting mappings use the original five holdouts, the same Random Forest classification family, train-only preprocessing and comparable settings. Candidate families are selected on validation. Held-out AUC is a descriptive evaluation of all prescribed feature sets. The generative models and the frozen Phase 3 mapping were reused without new generative training. Eight feature sets for each of two starting mappings and five splits give 80 distinct subset/split evaluations, with two classifiers per subset. Expanding the paths produces 240 split-level path steps including the starting mappings.
+
+\subsection{Primary results -- excluding dst\_bytes}
+
+\begin{table}[H]
+\centering
+\caption{All six orders from the original five predictors excluding \texttt{dst\_bytes}. Entries are mean validation X AUC / mean actual-W oracle AUC.}
+\label{tab:explore-primary-val}
+\footnotesize
+\begin{tabular}{lrrr}
+\toprule
+Order & Step 1 & Step 2 & Step 3 \\
+\midrule
+\texttt{flag} \(\to\) \texttt{service} \(\to\) \texttt{src\_bytes} & 0.9568 / 0.9995 & 0.9829 / 0.9996 & 0.9980 / 0.9997 \\
+\texttt{flag} \(\to\) \texttt{src\_bytes} \(\to\) \texttt{service} & 0.9568 / 0.9995 & 0.9898 / 0.9997 & 0.9980 / 0.9997 \\
+\texttt{service} \(\to\) \texttt{flag} \(\to\) \texttt{src\_bytes} & 0.9638 / 0.9996 & 0.9829 / 0.9996 & 0.9980 / 0.9997 \\
+\texttt{service} \(\to\) \texttt{src\_bytes} \(\to\) \texttt{flag} & 0.9638 / 0.9996 & 0.9972 / 0.9998 & 0.9980 / 0.9997 \\
+\texttt{src\_bytes} \(\to\) \texttt{flag} \(\to\) \texttt{service} & 0.9784 / 0.9998 & 0.9898 / 0.9997 & 0.9980 / 0.9997 \\
+\texttt{src\_bytes} \(\to\) \texttt{service} \(\to\) \texttt{flag} & 0.9784 / 0.9998 & 0.9972 / 0.9998 & 0.9980 / 0.9997 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Corresponding held-out test AUC trajectories excluding \texttt{dst\_bytes}. Entries are X AUC / actual-W oracle AUC.}
+\footnotesize
+\begin{tabular}{lrrr}
+\toprule
+Order & Step 1 & Step 2 & Step 3 \\
+\midrule
+\texttt{flag} \(\to\) \texttt{service} \(\to\) \texttt{src\_bytes} & 0.9570 / 0.9994 & 0.9829 / 0.9996 & 0.9980 / 0.9997 \\
+\texttt{flag} \(\to\) \texttt{src\_bytes} \(\to\) \texttt{service} & 0.9570 / 0.9994 & 0.9895 / 0.9997 & 0.9980 / 0.9997 \\
+\texttt{service} \(\to\) \texttt{flag} \(\to\) \texttt{src\_bytes} & 0.9643 / 0.9996 & 0.9829 / 0.9996 & 0.9980 / 0.9997 \\
+\texttt{service} \(\to\) \texttt{src\_bytes} \(\to\) \texttt{flag} & 0.9643 / 0.9996 & 0.9972 / 0.9998 & 0.9980 / 0.9997 \\
+\texttt{src\_bytes} \(\to\) \texttt{flag} \(\to\) \texttt{service} & 0.9783 / 0.9997 & 0.9895 / 0.9997 & 0.9980 / 0.9997 \\
+\texttt{src\_bytes} \(\to\) \texttt{service} \(\to\) \texttt{flag} & 0.9783 / 0.9997 & 0.9972 / 0.9998 & 0.9980 / 0.9997 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The original-five baseline gives validation X AUC 0.6557. The strongest single addition is \texttt{src\_bytes}, giving 0.9784, followed by \texttt{service} at 0.9638 and \texttt{flag} at 0.9568. The strongest two-feature subset is \texttt{service} plus \texttt{src\_bytes}, with mean validation AUC 0.9972. Starting with \texttt{src\_bytes}, then adding \texttt{service}, then \texttt{flag} gives AUCs 0.9784, 0.9972 and 0.9980.
+
+All six trajectories reach the same final AUC because they reach the same final feature set. Actual W supplies an incremental mean validation AUC of about 0.0017 with all three added features. These high values are consistent with the earlier finding that the add-back candidates are highly discriminative.
+
+\subsection{Secondary results -- including the previously selected dst\_bytes}
+
+\begin{table}[H]
+\centering
+\caption{All six orders from the selected-six starting point, including \texttt{dst\_bytes}. Entries are mean validation X AUC / actual-W oracle AUC.}
+\footnotesize
+\begin{tabular}{lrrr}
+\toprule
+Order & Step 1 & Step 2 & Step 3 \\
+\midrule
+\texttt{flag} \(\to\) \texttt{service} \(\to\) \texttt{src\_bytes} & 0.9818 / 0.9997 & 0.9943 / 0.9997 & 0.9981 / 0.9998 \\
+\texttt{flag} \(\to\) \texttt{src\_bytes} \(\to\) \texttt{service} & 0.9818 / 0.9997 & 0.9910 / 0.9998 & 0.9981 / 0.9998 \\
+\texttt{service} \(\to\) \texttt{flag} \(\to\) \texttt{src\_bytes} & 0.9899 / 0.9997 & 0.9943 / 0.9997 & 0.9981 / 0.9998 \\
+\texttt{service} \(\to\) \texttt{src\_bytes} \(\to\) \texttt{flag} & 0.9899 / 0.9997 & 0.9974 / 0.9998 & 0.9981 / 0.9998 \\
+\texttt{src\_bytes} \(\to\) \texttt{flag} \(\to\) \texttt{service} & 0.9813 / 0.9998 & 0.9910 / 0.9998 & 0.9981 / 0.9998 \\
+\texttt{src\_bytes} \(\to\) \texttt{service} \(\to\) \texttt{flag} & 0.9813 / 0.9998 & 0.9974 / 0.9998 & 0.9981 / 0.9998 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Corresponding held-out test AUC trajectories including \texttt{dst\_bytes}.}
+\footnotesize
+\begin{tabular}{lrrr}
+\toprule
+Order & Step 1 & Step 2 & Step 3 \\
+\midrule
+\texttt{flag} \(\to\) \texttt{service} \(\to\) \texttt{src\_bytes} & 0.9826 / 0.9996 & 0.9946 / 0.9996 & 0.9981 / 0.9998 \\
+\texttt{flag} \(\to\) \texttt{src\_bytes} \(\to\) \texttt{service} & 0.9826 / 0.9996 & 0.9909 / 0.9998 & 0.9981 / 0.9998 \\
+\texttt{service} \(\to\) \texttt{flag} \(\to\) \texttt{src\_bytes} & 0.9901 / 0.9997 & 0.9946 / 0.9996 & 0.9981 / 0.9998 \\
+\texttt{service} \(\to\) \texttt{src\_bytes} \(\to\) \texttt{flag} & 0.9901 / 0.9997 & 0.9974 / 0.9998 & 0.9981 / 0.9998 \\
+\texttt{src\_bytes} \(\to\) \texttt{flag} \(\to\) \texttt{service} & 0.9814 / 0.9998 & 0.9909 / 0.9998 & 0.9981 / 0.9998 \\
+\texttt{src\_bytes} \(\to\) \texttt{service} \(\to\) \texttt{flag} & 0.9814 / 0.9998 & 0.9974 / 0.9998 & 0.9981 / 0.9998 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The selected-six baseline already has validation X AUC 0.9368. With this starting point, \texttt{service} gives the highest first-step AUC (0.9899), followed by \texttt{flag} or \texttt{src\_bytes}. Adding \texttt{src\_bytes} next yields 0.9974, and the addition of \texttt{flag} yields 0.9981. The complete final set contains all nine original inexpensive predictors and an oracle AUC of 0.9998.
+
+\sectionnote{The starting feature set changes the value of adding a new feature. When the model already knows \texttt{dst\_bytes}, adding \texttt{service} provides the largest first-step score in this study. When the model starts with the original five features excluding \texttt{dst\_bytes}, \texttt{src\_bytes} provides the largest first-step score. Both results are precise answers to their respective experiment settings.}
+
+The complete per-split and aggregate AUC values are provided in the further-exploration CSVs. These results do not produce a new selected model mapping for the already completed generative study.
+
+\section{Conclusions and research implications}
+
+\begin{enumerate}
+\item \textbf{Actual W adds meaningful predictive information.} In Phase 2, inexpensive-only mean ROC-AUC is 0.6520 while the full-measurement oracle reaches 0.9995. Adding \texttt{dst\_bytes} raises X-only discrimination to 0.9377 and still leaves about 0.062 incremental AUC from W.
+\item \textbf{The prespecified moderate discrimination target remained unmet.} Adding the candidate byte, service or flag features yields a large increase in X discrimination. The full-measurement oracle stays near one.
+\item \textbf{Empirical joint resampling is a strong reference.} It has excellent pooled randomized PIT and low normalized CRPS in Phase 2 and retains comparatively good pilot performance. WGAN-GP is highly competitive with full measured data, and CVAE gives nearly nominal Phase 2 aggregate coverage.
+\item \textbf{Rare attacks change both prediction and generation.} ROC-AUC remains close to 0.936 for the selected X, but average precision falls as attacks become rare. Matched generative comparisons demonstrate the importance of class support and training-population composition.
+\item \textbf{A 2,000-measurement pilot is a demanding regime.} Most neural generators show weaker calibration, sharpness and joint fidelity. The empirical baseline offers a valuable low-budget comparison.
+\item \textbf{Class-wise analysis matters.} Normal and attack feature distributions and prediction errors differ. A class-balanced metric exposes poor attack performance that may be concealed by averages over a mostly normal population.
+\end{enumerate}
+
+The eventual design of a feature-acquisition procedure should consider the quality of the conditional distributions, how actual W changes predictive information, and how an acquisition design affects valid inference. These benchmark results provide evidence for that future research stage.
+
+\subsection{Limitations and interpretation}
+
+The acquisition cost assignment is assumed. Each test X,Y has one observed W, so neither one-feature calibration nor joint scores establish the full individual conditional distribution. Marginal similarity and conditional calibration are separate properties. Training maxima bound count projection, the 32 features have heterogeneous domains and zero-inflation, some are constants, and rare subsets modify attack-subtype representation.
+
+The lightweight neural training budget is limited, the MLP baseline reached its iteration cap, and the smaller pilot measurement budget also reduces gradient-update counts under the fixed schedule. Normalized feature scores and energy use each measured-fit scale, so comparisons across populations and budgets combine normalization and modelling changes. Independent random streams and matched rows improve comparability, but the repeated holdouts overlap. Differences should be interpreted descriptively.
+
+The frozen Phase 3 X mapping is assumed known for the pilot benchmark after the full-measurement feature-selection design. The full-measurement oracle assumes actual test W values are measured. Optimal acquisition probabilities and inference under selective measurement remain unresolved research questions.
+
+\section{Completion and reproducibility}
+
+\begin{table}[H]
+\centering
+\caption{Verified completion of the original experiment matrix.}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Scenario & Neural & Baselines & Completed & Unfinished \\
+\midrule
+P2 reference & 25 & 35 & 60 & 0 \\
+P3 feature & 25 & 35 & 60 & 0 \\
+P3 rare10 & 25 & 35 & 60 & 0 \\
+P3 rare5 & 25 & 35 & 60 & 0 \\
+P3 pilot natural & 25 & 35 & 60 & 0 \\
+P3 pilot10 & 25 & 35 & 60 & 0 \\
+P3 pilot5 & 25 & 35 & 60 & 0 \\
+\textbf{Total} & 175 & 245 & 420 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The original final session took 4,288.43 seconds (71.47 minutes). Its 175 neural plus 35 empirical stochastic generator runs produced 467,197,800 evaluated joint W draws. All 245 baseline combinations and all 175 neural combinations completed without failed status. The largest recorded CUDA evaluation allocation was approximately 80.01 MiB (PyTorch allocated-memory counter; GPU context, training and system overhead are outside that counter). Original input hashes and all 420 selected checkpoint and metric-file hashes were verified. The AUC-only extension subsequently completed all 80 subset/split evaluations.
+
+\subsection{Where to reproduce and inspect the results}
+
+The implementation is the single notebook \sourcefile{phase2_phase3_experiments.ipynb}. The final results reside under
+\begin{quote}\small
+\sourcefile{experiments/phase2_phase3_notebook/}\\
+\sourcefile{final_lightweight_9bdb1df17306c3fa/}
+\end{quote}
+
+The following mode settings can be used when executing the notebook in the research kernel:
+\begin{itemize}
+\item \sourcefile{NSL_MODE=final} and \sourcefile{NSL_PROFILE=lightweight} reproduce the final experiment settings.
+\item \sourcefile{NSL_RESUME=1} preserves compatible completed checkpoints and score artifacts.
+\item \sourcefile{NSL_MODE=smoke} uses a distinct lightweight mechanics-check namespace and does not contribute to the final results.
+\end{itemize}
+
+The final lightweight study used the sibling project's existing uv-managed interpreter. The notebook detects CUDA automatically. The original execution was performed directly with that Python interpreter and saved in the notebook. The registered Jupyter kernel is now available as \texttt{NSL-KDD Research (CUDA)}. The configuration identity and checkpoint hashes support reproducible resumption. New core implementation settings produce a distinct result namespace. The appended AUC exploration has its own fingerprint.
+
+\begin{table}[H]
+\centering
+\caption{Guide to the saved result artifacts. Paths below are relative to the final result directory.}
+\small
+\begin{tabular}{L{0.43\linewidth}L{0.49\linewidth}}
+\toprule
+File & Contents \\
+\midrule
+\sourcefile{configuration.json} & Registered settings, package versions, device and input hashes \\
+\sourcefile{population_counts.csv} & Class counts by seed, partition and prevalence \\
+\sourcefile{pilot_counts.csv} & Exact measurement-budget and pilot class-count audit \\
+\sourcefile{feature_candidates.csv} & Validation forward feature-addition candidates \\
+\sourcefile{classification_metrics.csv} & All classifier AUC, average precision and threshold metrics \\
+\sourcefile{all_metrics_long.csv} & Per-feature, per-split and per-subgroup generator metrics \\
+\sourcefile{split_summary.csv} & Mean, sample SD and completed split count for each metric \\
+\sourcefile{matched_differences.csv} & Individual matched split differences \\
+\sourcefile{matched_summary.csv} & Mean, sample SD and pair counts for matched differences \\
+\sourcefile{classwise_comparison.csv} & Normal, attack and equal-class aggregate results \\
+\sourcefile{completion_status.csv} & Completed, failed and pending combinations with timing and hashes \\
+\sourcefile{session_summary.json} & Original final-run completion and runtime \\
+\sourcefile{further_exploration/} & Exhaustive AUC-only subset and ordered trajectory tables \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To compile the report source, open the repository's reports directory and run the following command twice.
+\begin{verbatim}
+pdflatex phase2_phase3_report.tex
+\end{verbatim}
+ Its figures are read from the saved experiment directory. The following appendices give additional aggregate and split-level tables for convenient reading. The original full numeric artifacts preserve the complete feature-wise and subgroup-wise results, including raw-unit metrics, interval scores, binary reliability inputs and constant-feature flags.
+
+\clearpage
+\appendix
+
+\section{All stochastic generator results by scenario}
+
+For compactness, CRPS and energy are expressed as mean \(\pm\) sample SD across the five completed splits. The other quantities are means. Coverage is a percentage; interval width is normalized as in the notebook. Each stochastic model used 100 draws per held-out row.
+
+\begin{table}[H]
+\centering
+\caption{All stochastic-generator results, averaged across five seeds.}
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrrr}
+\toprule
+Scenario & Model & CRPS & Energy & PIT KS & Cov.\% & Width & Corr. err. \\
+\midrule
+P2 reference & Empirical & 0.219 \(\pm\) 0.003 & 2.683 \(\pm\) 0.040 & 0.007 & 97.6 & 1.213 & 0.014 \\
+P2 reference & CVAE & 0.286 \(\pm\) 0.007 & 3.133 \(\pm\) 0.033 & 0.217 & 88.0 & 1.054 & 0.059 \\
+P2 reference & CGAN & 0.395 \(\pm\) 0.083 & 3.891 \(\pm\) 0.362 & 0.266 & 76.3 & 0.970 & 0.230 \\
+P2 reference & WGAN-GP & 0.228 \(\pm\) 0.003 & 2.681 \(\pm\) 0.052 & 0.159 & 94.1 & 0.925 & 0.069 \\
+P2 reference & U-Net diffusion & 2.237 \(\pm\) 0.447 & 35.523 \(\pm\) 7.373 & 0.503 & 75.4 & 16.510 & 0.213 \\
+P2 reference & Latent diffusion & 0.631 \(\pm\) 0.177 & 8.377 \(\pm\) 2.602 & 0.291 & 99.7 & 8.577 & 0.166 \\
+\midrule
+P3 feature & Empirical & 0.219 \(\pm\) 0.003 & 2.683 \(\pm\) 0.040 & 0.007 & 97.6 & 1.213 & 0.014 \\
+P3 feature & CVAE & 0.243 \(\pm\) 0.005 & 2.806 \(\pm\) 0.068 & 0.189 & 89.2 & 0.977 & 0.053 \\
+P3 feature & CGAN & 0.319 \(\pm\) 0.027 & 3.403 \(\pm\) 0.200 & 0.232 & 79.2 & 0.754 & 0.192 \\
+P3 feature & WGAN-GP & 0.216 \(\pm\) 0.012 & 2.602 \(\pm\) 0.089 & 0.150 & 94.5 & 0.901 & 0.074 \\
+P3 feature & U-Net diffusion & 2.228 \(\pm\) 0.418 & 33.062 \(\pm\) 4.527 & 0.510 & 76.9 & 13.521 & 0.227 \\
+P3 feature & Latent diffusion & 0.579 \(\pm\) 0.134 & 7.978 \(\pm\) 2.772 & 0.279 & 98.6 & 7.901 & 0.148 \\
+\midrule
+P3 rare10 & Empirical & 0.196 \(\pm\) 0.005 & 2.662 \(\pm\) 0.065 & 0.011 & 97.1 & 1.056 & 0.018 \\
+P3 rare10 & CVAE & 0.254 \(\pm\) 0.021 & 3.273 \(\pm\) 0.486 & 0.245 & 91.8 & 2.929 & 0.059 \\
+P3 rare10 & CGAN & 0.341 \(\pm\) 0.023 & 3.761 \(\pm\) 0.161 & 0.275 & 72.8 & 0.798 & 0.269 \\
+P3 rare10 & WGAN-GP & 0.249 \(\pm\) 0.013 & 2.964 \(\pm\) 0.239 & 0.190 & 93.0 & 0.993 & 0.151 \\
+P3 rare10 & U-Net diffusion & 2.955 \(\pm\) 0.734 & 41.640 \(\pm\) 7.377 & 0.585 & 71.4 & 16.236 & 0.204 \\
+P3 rare10 & Latent diffusion & 0.507 \(\pm\) 0.151 & 6.056 \(\pm\) 1.529 & 0.309 & 99.4 & 5.545 & 0.126 \\
+\midrule
+P3 rare5 & Empirical & 0.194 \(\pm\) 0.006 & 2.706 \(\pm\) 0.085 & 0.012 & 97.1 & 1.042 & 0.019 \\
+P3 rare5 & CVAE & 0.239 \(\pm\) 0.007 & 3.236 \(\pm\) 0.094 & 0.229 & 92.7 & 2.938 & 0.063 \\
+P3 rare5 & CGAN & 0.311 \(\pm\) 0.019 & 3.663 \(\pm\) 0.228 & 0.257 & 72.5 & 0.317 & 0.233 \\
+P3 rare5 & WGAN-GP & 0.236 \(\pm\) 0.006 & 2.888 \(\pm\) 0.082 & 0.195 & 95.0 & 0.899 & 0.142 \\
+P3 rare5 & U-Net diffusion & 3.109 \(\pm\) 0.876 & 50.181 \(\pm\) 20.427 & 0.581 & 74.4 & 17.041 & 0.175 \\
+P3 rare5 & Latent diffusion & 0.539 \(\pm\) 0.124 & 6.739 \(\pm\) 1.798 & 0.309 & 99.6 & 5.600 & 0.132 \\
+\midrule
+P3 pilot natural & Empirical & 0.275 \(\pm\) 0.090 & 3.683 \(\pm\) 1.965 & 0.012 & 97.5 & 1.258 & 0.027 \\
+P3 pilot natural & CVAE & 0.957 \(\pm\) 0.179 & 13.524 \(\pm\) 4.234 & 0.492 & 38.4 & 2.990 & 0.269 \\
+P3 pilot natural & CGAN & 1.209 \(\pm\) 0.206 & 18.469 \(\pm\) 5.376 & 0.497 & 38.8 & 2.961 & 0.294 \\
+P3 pilot natural & WGAN-GP & 1.227 \(\pm\) 0.140 & 18.758 \(\pm\) 3.985 & 0.495 & 38.4 & 2.958 & 0.289 \\
+P3 pilot natural & U-Net diffusion & 2.733 \(\pm\) 0.691 & 31.064 \(\pm\) 8.339 & 0.457 & 86.9 & 10.348 & 0.189 \\
+P3 pilot natural & Latent diffusion & 0.974 \(\pm\) 0.222 & 13.760 \(\pm\) 5.113 & 0.483 & 40.0 & 3.044 & 0.309 \\
+\midrule
+P3 pilot10 & Empirical & 0.275 \(\pm\) 0.082 & 4.063 \(\pm\) 1.702 & 0.013 & 96.9 & 1.104 & 0.028 \\
+P3 pilot10 & CVAE & 0.845 \(\pm\) 0.138 & 13.028 \(\pm\) 3.711 & 0.547 & 37.4 & 3.022 & 0.242 \\
+P3 pilot10 & CGAN & 1.146 \(\pm\) 0.298 & 19.201 \(\pm\) 7.430 & 0.555 & 38.5 & 3.002 & 0.255 \\
+P3 pilot10 & WGAN-GP & 1.231 \(\pm\) 0.322 & 20.941 \(\pm\) 8.247 & 0.560 & 38.5 & 2.999 & 0.261 \\
+P3 pilot10 & U-Net diffusion & 2.740 \(\pm\) 0.163 & 29.318 \(\pm\) 3.395 & 0.508 & 85.8 & 10.622 & 0.153 \\
+P3 pilot10 & Latent diffusion & 0.848 \(\pm\) 0.170 & 12.706 \(\pm\) 4.467 & 0.537 & 40.2 & 3.060 & 0.289 \\
+\midrule
+P3 pilot5 & Empirical & 0.251 \(\pm\) 0.091 & 3.753 \(\pm\) 2.061 & 0.015 & 96.9 & 1.100 & 0.026 \\
+P3 pilot5 & CVAE & 0.781 \(\pm\) 0.138 & 11.784 \(\pm\) 3.348 & 0.554 & 38.1 & 2.388 & 0.229 \\
+P3 pilot5 & CGAN & 0.985 \(\pm\) 0.135 & 15.395 \(\pm\) 3.358 & 0.561 & 39.9 & 2.368 & 0.253 \\
+P3 pilot5 & WGAN-GP & 0.989 \(\pm\) 0.119 & 15.525 \(\pm\) 3.160 & 0.560 & 39.4 & 2.366 & 0.240 \\
+P3 pilot5 & U-Net diffusion & 3.075 \(\pm\) 0.334 & 31.297 \(\pm\) 2.993 & 0.546 & 85.3 & 11.171 & 0.150 \\
+P3 pilot5 & Latent diffusion & 0.781 \(\pm\) 0.136 & 11.511 \(\pm\) 3.707 & 0.541 & 43.6 & 2.460 & 0.266 \\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+\clearpage
+\section{All point-prediction baseline results by scenario}
+
+For one-vector baselines the normalized CRPS equals normalized MAE. This table reports joint energy as well as normalized point MAE; point predictors lack stochastic PIT and predictive intervals. Binary Brier score and mean correlation error are reported where available. The MLP results reflect its configured 60-iteration limit.
+
+\begin{table}[H]
+\centering
+\caption{All deterministic point-prediction baseline results.}
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrr}
+\toprule
+Scenario & Model & Norm. MAE & Energy & Brier & Corr. err. & $R^2$ \\
+\midrule
+P2 reference & Mean & 0.495 \(\pm\) 0.002 & 4.624 \(\pm\) 0.036 & 0.105 & \na & -0.023 \\
+P2 reference & Median & 0.374 \(\pm\) 0.002 & 4.968 \(\pm\) 0.039 & 0.105 & \na & -0.168 \\
+P2 reference & Class mean & 0.379 \(\pm\) 0.003 & 3.791 \(\pm\) 0.043 & 0.047 & 0.784 & 0.129 \\
+P2 reference & Class median & 0.296 \(\pm\) 0.003 & 3.702 \(\pm\) 0.051 & 0.047 & 0.675 & -0.019 \\
+P2 reference & RF & 0.291 \(\pm\) 0.002 & 3.283 \(\pm\) 0.036 & 0.016 & 0.157 & 0.246 \\
+P2 reference & MLP & 0.294 \(\pm\) 0.002 & 3.314 \(\pm\) 0.047 & 0.017 & 0.222 & 0.267 \\
+\midrule
+P3 feature & Mean & 0.495 \(\pm\) 0.002 & 4.624 \(\pm\) 0.036 & 0.105 & \na & -0.023 \\
+P3 feature & Median & 0.374 \(\pm\) 0.002 & 4.968 \(\pm\) 0.039 & 0.105 & \na & -0.168 \\
+P3 feature & Class mean & 0.379 \(\pm\) 0.003 & 3.791 \(\pm\) 0.043 & 0.047 & 0.784 & 0.129 \\
+P3 feature & Class median & 0.296 \(\pm\) 0.003 & 3.702 \(\pm\) 0.051 & 0.047 & 0.675 & -0.019 \\
+P3 feature & RF & 0.245 \(\pm\) 0.002 & 2.831 \(\pm\) 0.033 & 0.009 & 0.117 & 0.436 \\
+P3 feature & MLP & 0.261 \(\pm\) 0.003 & 3.020 \(\pm\) 0.032 & 0.010 & 0.158 & 0.373 \\
+\midrule
+P3 rare10 & Mean & 0.393 \(\pm\) 0.005 & 3.987 \(\pm\) 0.067 & 0.089 & \na & -0.019 \\
+P3 rare10 & Median & 0.277 \(\pm\) 0.007 & 3.935 \(\pm\) 0.100 & 0.089 & \na & -0.106 \\
+P3 rare10 & Class mean & 0.331 \(\pm\) 0.004 & 3.635 \(\pm\) 0.069 & 0.067 & 0.809 & 0.104 \\
+P3 rare10 & Class median & 0.249 \(\pm\) 0.006 & 3.607 \(\pm\) 0.092 & 0.067 & 0.747 & -0.016 \\
+P3 rare10 & RF & 0.207 \(\pm\) 0.002 & 2.689 \(\pm\) 0.034 & 0.013 & 0.096 & 0.430 \\
+P3 rare10 & MLP & 0.232 \(\pm\) 0.001 & 2.929 \(\pm\) 0.036 & 0.015 & 0.134 & 0.368 \\
+\midrule
+P3 rare5 & Mean & 0.367 \(\pm\) 0.005 & 3.867 \(\pm\) 0.086 & 0.081 & \na & -0.016 \\
+P3 rare5 & Median & 0.259 \(\pm\) 0.008 & 3.822 \(\pm\) 0.117 & 0.081 & \na & -0.091 \\
+P3 rare5 & Class mean & 0.327 \(\pm\) 0.006 & 3.653 \(\pm\) 0.092 & 0.070 & 0.834 & 0.081 \\
+P3 rare5 & Class median & 0.243 \(\pm\) 0.009 & 3.631 \(\pm\) 0.131 & 0.070 & 0.786 & -0.025 \\
+P3 rare5 & RF & 0.203 \(\pm\) 0.004 & 2.700 \(\pm\) 0.045 & 0.014 & 0.087 & 0.414 \\
+P3 rare5 & MLP & 0.229 \(\pm\) 0.006 & 2.950 \(\pm\) 0.066 & 0.015 & 0.118 & 0.345 \\
+\midrule
+P3 pilot natural & Mean & 0.560 \(\pm\) 0.091 & 5.616 \(\pm\) 1.975 & 0.133 & \na & -0.024 \\
+P3 pilot natural & Median & 0.435 \(\pm\) 0.090 & 5.967 \(\pm\) 1.964 & 0.133 & \na & -0.173 \\
+P3 pilot natural & Class mean & 0.440 \(\pm\) 0.091 & 4.782 \(\pm\) 1.966 & 0.060 & 0.790 & 0.133 \\
+P3 pilot natural & Class median & 0.355 \(\pm\) 0.089 & 4.702 \(\pm\) 1.945 & 0.060 & 0.670 & -0.022 \\
+P3 pilot natural & RF & 0.315 \(\pm\) 0.092 & 4.043 \(\pm\) 1.975 & 0.015 & 0.132 & 0.293 \\
+P3 pilot natural & MLP & 0.338 \(\pm\) 0.092 & 4.232 \(\pm\) 1.974 & 0.020 & 0.253 & 0.271 \\
+\midrule
+P3 pilot10 & Mean & 0.483 \(\pm\) 0.084 & 5.386 \(\pm\) 1.703 & 0.119 & \na & -0.020 \\
+P3 pilot10 & Median & 0.361 \(\pm\) 0.082 & 5.343 \(\pm\) 1.704 & 0.119 & \na & -0.111 \\
+P3 pilot10 & Class mean & 0.417 \(\pm\) 0.083 & 5.037 \(\pm\) 1.708 & 0.090 & 0.812 & 0.106 \\
+P3 pilot10 & Class median & 0.332 \(\pm\) 0.084 & 5.063 \(\pm\) 1.788 & 0.090 & 0.759 & -0.007 \\
+P3 pilot10 & RF & 0.300 \(\pm\) 0.082 & 4.316 \(\pm\) 1.697 & 0.020 & 0.103 & 0.302 \\
+P3 pilot10 & MLP & 0.328 \(\pm\) 0.082 & 4.519 \(\pm\) 1.701 & 0.024 & 0.216 & 0.265 \\
+\midrule
+P3 pilot5 & Mean & 0.434 \(\pm\) 0.093 & 4.921 \(\pm\) 2.067 & 0.108 & \na & -0.017 \\
+P3 pilot5 & Median & 0.319 \(\pm\) 0.090 & 4.869 \(\pm\) 2.047 & 0.108 & \na & -0.092 \\
+P3 pilot5 & Class mean & 0.393 \(\pm\) 0.091 & 4.707 \(\pm\) 2.061 & 0.093 & 0.848 & 0.081 \\
+P3 pilot5 & Class median & 0.302 \(\pm\) 0.091 & 4.681 \(\pm\) 2.048 & 0.093 & 0.780 & -0.018 \\
+P3 pilot5 & RF & 0.275 \(\pm\) 0.090 & 4.010 \(\pm\) 2.062 & 0.021 & 0.091 & 0.278 \\
+P3 pilot5 & MLP & 0.298 \(\pm\) 0.092 & 4.163 \(\pm\) 2.078 & 0.023 & 0.191 & 0.256 \\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+\clearpage
+\section{Complete class-wise summaries}
+
+CRPS is normalized and the two class groups each have their own rows and counts in the original long-form data. This table includes both stochastic and deterministic predictors. For point predictors the coverage values are unavailable.
+
+\begin{table}[H]
+\centering
+\caption{Normal / attack values for every model and scenario. (part 1 of 3)}
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrr}
+\toprule
+Scenario & Model & CRPS N / A & Energy N / A & Coverage N / A (\%) \\
+\midrule
+P2 reference & Empirical & 0.148 / 0.296 & 2.20 / 3.21 & 97.0 / 98.3 \\
+P2 reference & CVAE & 0.222 / 0.355 & 2.63 / 3.67 & 93.8 / 81.7 \\
+P2 reference & CGAN & 0.341 / 0.454 & 3.42 / 4.40 & 77.5 / 74.9 \\
+P2 reference & WGAN-GP & 0.165 / 0.295 & 2.25 / 3.15 & 95.3 / 92.7 \\
+P2 reference & U-Net diffusion & 2.182 / 2.295 & 35.07 / 36.02 & 75.1 / 75.7 \\
+P2 reference & Latent diffusion & 0.642 / 0.620 & 9.21 / 7.47 & 99.9 / 99.4 \\
+P2 reference & Mean & 0.441 / 0.553 & 4.03 / 5.26 & \na / \na \\
+P2 reference & Median & 0.254 / 0.503 & 3.91 / 6.11 & \na / \na \\
+P2 reference & Class mean & 0.239 / 0.530 & 2.93 / 4.72 & \na / \na \\
+P2 reference & Class median & 0.182 / 0.419 & 2.95 / 4.51 & \na / \na \\
+P2 reference & RF & 0.198 / 0.392 & 2.67 / 3.95 & \na / \na \\
+P2 reference & MLP & 0.196 / 0.400 & 2.65 / 4.03 & \na / \na \\
+\midrule
+P3 feature & Empirical & 0.148 / 0.296 & 2.20 / 3.21 & 97.0 / 98.3 \\
+P3 feature & CVAE & 0.174 / 0.318 & 2.30 / 3.36 & 94.4 / 83.6 \\
+P3 feature & CGAN & 0.240 / 0.403 & 2.78 / 4.08 & 81.5 / 76.7 \\
+P3 feature & WGAN-GP & 0.162 / 0.274 & 2.19 / 3.05 & 95.3 / 93.7 \\
+P3 feature & U-Net diffusion & 2.206 / 2.251 & 33.19 / 32.92 & 75.7 / 78.3 \\
+P3 feature & Latent diffusion & 0.590 / 0.567 & 9.07 / 6.81 & 98.4 / 98.8 \\
+P3 feature & Mean & 0.441 / 0.553 & 4.03 / 5.26 & \na / \na \\
+P3 feature & Median & 0.254 / 0.503 & 3.91 / 6.11 & \na / \na \\
+P3 feature & Class mean & 0.239 / 0.530 & 2.93 / 4.72 & \na / \na \\
+P3 feature & Class median & 0.182 / 0.419 & 2.95 / 4.51 & \na / \na \\
+P3 feature & RF & 0.146 / 0.353 & 2.15 / 3.57 & \na / \na \\
+P3 feature & MLP & 0.165 / 0.364 & 2.38 / 3.71 & \na / \na \\
+\midrule
+P3 rare10 & Empirical & 0.169 / 0.431 & 2.45 / 4.60 & 97.0 / 98.3 \\
+P3 rare10 & CVAE & 0.211 / 0.647 & 2.90 / 6.62 & 93.5 / 76.3 \\
+P3 rare10 & CGAN & 0.281 / 0.886 & 3.25 / 8.37 & 74.4 / 57.9 \\
+P3 rare10 & WGAN-GP & 0.198 / 0.703 & 2.51 / 7.04 & 95.2 / 73.2 \\
+P3 rare10 & U-Net diffusion & 2.963 / 2.883 & 41.84 / 39.84 & 71.2 / 73.2 \\
+P3 rare10 & Latent diffusion & 0.489 / 0.667 & 5.96 / 6.89 & 99.4 / 98.6 \\
+P3 rare10 & Mean & 0.336 / 0.906 & 3.42 / 9.13 & \na / \na \\
+P3 rare10 & Median & 0.207 / 0.910 & 3.27 / 9.90 & \na / \na \\
+P3 rare10 & Class mean & 0.281 / 0.781 & 3.26 / 6.99 & \na / \na \\
+P3 rare10 & Class median & 0.207 / 0.633 & 3.26 / 6.74 & \na / \na \\
+P3 rare10 & RF & 0.171 / 0.526 & 2.40 / 5.29 & \na / \na \\
+P3 rare10 & MLP & 0.196 / 0.554 & 2.64 / 5.57 & \na / \na \\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Normal / attack values for every model and scenario. (part 2 of 3)}
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrr}
+\toprule
+Scenario & Model & CRPS N / A & Energy N / A & Coverage N / A (\%) \\
+\midrule
+P3 rare5 & Empirical & 0.178 / 0.497 & 2.57 / 5.34 & 97.0 / 98.2 \\
+P3 rare5 & CVAE & 0.209 / 0.810 & 2.96 / 8.58 & 93.6 / 76.2 \\
+P3 rare5 & CGAN & 0.273 / 1.033 & 3.30 / 10.53 & 73.1 / 61.2 \\
+P3 rare5 & WGAN-GP & 0.203 / 0.853 & 2.58 / 8.71 & 96.0 / 77.0 \\
+P3 rare5 & U-Net diffusion & 3.083 / 3.609 & 49.72 / 58.86 & 74.3 / 75.5 \\
+P3 rare5 & Latent diffusion & 0.528 / 0.746 & 6.70 / 7.48 & 99.6 / 98.4 \\
+P3 rare5 & Mean & 0.330 / 1.061 & 3.49 / 11.01 & \na / \na \\
+P3 rare5 & Median & 0.216 / 1.064 & 3.41 / 11.69 & \na / \na \\
+P3 rare5 & Class mean & 0.297 / 0.904 & 3.41 / 8.23 & \na / \na \\
+P3 rare5 & Class median & 0.217 / 0.738 & 3.40 / 8.02 & \na / \na \\
+P3 rare5 & RF & 0.182 / 0.607 & 2.52 / 6.13 & \na / \na \\
+P3 rare5 & MLP & 0.208 / 0.633 & 2.77 / 6.35 & \na / \na \\
+\midrule
+P3 pilot natural & Empirical & 0.241 / 0.311 & 4.07 / 3.26 & 96.9 / 98.1 \\
+P3 pilot natural & CVAE & 0.947 / 0.968 & 14.68 / 12.28 & 38.2 / 38.5 \\
+P3 pilot natural & CGAN & 1.174 / 1.246 & 19.27 / 17.61 & 38.0 / 39.6 \\
+P3 pilot natural & WGAN-GP & 1.187 / 1.270 & 19.48 / 17.98 & 38.0 / 38.8 \\
+P3 pilot natural & U-Net diffusion & 2.777 / 2.686 & 31.98 / 30.08 & 86.2 / 87.7 \\
+P3 pilot natural & Latent diffusion & 0.946 / 1.005 & 14.43 / 13.03 & 40.0 / 39.9 \\
+P3 pilot natural & Mean & 0.546 / 0.575 & 5.91 / 5.30 & \na / \na \\
+P3 pilot natural & Median & 0.355 / 0.522 & 5.81 / 6.14 & \na / \na \\
+P3 pilot natural & Class mean & 0.339 / 0.549 & 4.81 / 4.75 & \na / \na \\
+P3 pilot natural & Class median & 0.277 / 0.439 & 4.84 / 4.56 & \na / \na \\
+P3 pilot natural & RF & 0.255 / 0.379 & 4.33 / 3.73 & \na / \na \\
+P3 pilot natural & MLP & 0.277 / 0.404 & 4.44 / 4.01 & \na / \na \\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Normal / attack values for every model and scenario. (part 3 of 3)}
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrr}
+\toprule
+Scenario & Model & CRPS N / A & Energy N / A & Coverage N / A (\%) \\
+\midrule
+P3 pilot10 & Empirical & 0.254 / 0.462 & 3.99 / 4.67 & 96.8 / 97.9 \\
+P3 pilot10 & CVAE & 0.798 / 1.265 & 12.98 / 13.50 & 37.3 / 38.3 \\
+P3 pilot10 & CGAN & 1.096 / 1.592 & 19.18 / 19.38 & 38.6 / 37.8 \\
+P3 pilot10 & WGAN-GP & 1.182 / 1.670 & 20.92 / 21.15 & 38.5 / 38.7 \\
+P3 pilot10 & U-Net diffusion & 2.746 / 2.683 & 29.47 / 27.92 & 86.0 / 84.7 \\
+P3 pilot10 & Latent diffusion & 0.803 / 1.250 & 12.64 / 13.35 & 40.3 / 40.0 \\
+P3 pilot10 & Mean & 0.429 / 0.963 & 4.97 / 9.18 & \na / \na \\
+P3 pilot10 & Median & 0.294 / 0.967 & 4.83 / 9.95 & \na / \na \\
+P3 pilot10 & Class mean & 0.371 / 0.830 & 4.81 / 7.05 & \na / \na \\
+P3 pilot10 & Class median & 0.293 / 0.677 & 4.81 / 7.31 & \na / \na \\
+P3 pilot10 & RF & 0.268 / 0.594 & 4.16 / 5.72 & \na / \na \\
+P3 pilot10 & MLP & 0.295 / 0.622 & 4.36 / 5.92 & \na / \na \\
+\midrule
+P3 pilot5 & Empirical & 0.236 / 0.528 & 3.67 / 5.41 & 96.8 / 97.9 \\
+P3 pilot5 & CVAE & 0.749 / 1.383 & 11.70 / 13.34 & 38.1 / 37.9 \\
+P3 pilot5 & CGAN & 0.952 / 1.615 & 15.32 / 16.89 & 39.9 / 39.7 \\
+P3 pilot5 & WGAN-GP & 0.956 / 1.623 & 15.45 / 16.98 & 39.4 / 38.6 \\
+P3 pilot5 & U-Net diffusion & 3.077 / 3.052 & 31.36 / 30.11 & 85.2 / 85.4 \\
+P3 pilot5 & Latent diffusion & 0.749 / 1.388 & 11.40 / 13.62 & 43.7 / 42.5 \\
+P3 pilot5 & Mean & 0.398 / 1.123 & 4.60 / 11.07 & \na / \na \\
+P3 pilot5 & Median & 0.276 / 1.127 & 4.51 / 11.75 & \na / \na \\
+P3 pilot5 & Class mean & 0.363 / 0.967 & 4.52 / 8.31 & \na / \na \\
+P3 pilot5 & Class median & 0.276 / 0.786 & 4.50 / 8.11 & \na / \na \\
+P3 pilot5 & RF & 0.252 / 0.720 & 3.85 / 7.06 & \na / \na \\
+P3 pilot5 & MLP & 0.274 / 0.736 & 4.02 / 6.92 & \na / \na \\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+\clearpage
+\section{Phase 2 variation across the five individual splits}
+
+\begin{table}[H]
+\centering
+\caption{Phase 2 normalized CRPS by split, including all generators and point baselines. Lower values indicate smaller error.}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Model & 42 & 123 & 2026 & 3407 & 7777 \\
+\midrule
+Empirical & 0.219 & 0.216 & 0.221 & 0.222 & 0.217 \\
+CVAE & 0.285 & 0.299 & 0.282 & 0.280 & 0.287 \\
+CGAN & 0.336 & 0.374 & 0.541 & 0.349 & 0.376 \\
+WGAN-GP & 0.226 & 0.224 & 0.228 & 0.233 & 0.227 \\
+U-Net diffusion & 1.938 & 1.653 & 2.331 & 2.470 & 2.791 \\
+Latent diffusion & 0.536 & 0.571 & 0.942 & 0.513 & 0.594 \\
+Mean & 0.494 & 0.494 & 0.494 & 0.498 & 0.492 \\
+Median & 0.373 & 0.371 & 0.376 & 0.377 & 0.372 \\
+Class mean & 0.380 & 0.376 & 0.380 & 0.383 & 0.376 \\
+Class median & 0.297 & 0.292 & 0.299 & 0.300 & 0.294 \\
+RF & 0.292 & 0.290 & 0.293 & 0.294 & 0.289 \\
+MLP & 0.296 & 0.295 & 0.293 & 0.295 & 0.291 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Phase 2 joint energy by split.}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Model & 42 & 123 & 2026 & 3407 & 7777 \\
+\midrule
+Empirical & 2.684 & 2.652 & 2.709 & 2.733 & 2.635 \\
+CVAE & 3.136 & 3.187 & 3.124 & 3.122 & 3.098 \\
+CGAN & 3.564 & 3.850 & 4.499 & 3.677 & 3.867 \\
+WGAN-GP & 2.659 & 2.664 & 2.695 & 2.762 & 2.624 \\
+U-Net diffusion & 29.772 & 27.214 & 37.414 & 37.262 & 45.951 \\
+Latent diffusion & 7.418 & 7.235 & 12.800 & 6.074 & 8.356 \\
+Mean & 4.623 & 4.608 & 4.636 & 4.675 & 4.578 \\
+Median & 4.960 & 4.945 & 4.991 & 5.022 & 4.923 \\
+Class mean & 3.796 & 3.754 & 3.817 & 3.846 & 3.743 \\
+Class median & 3.709 & 3.651 & 3.739 & 3.761 & 3.648 \\
+RF & 3.289 & 3.271 & 3.299 & 3.327 & 3.228 \\
+MLP & 3.310 & 3.312 & 3.315 & 3.383 & 3.251 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{Classification metrics across scenarios and repetitions}
+
+The table below includes every held-out repeated-split classifier comparison for the seven primary scenarios plus the all-nine reference. ROC-AUC and average precision (AP) use continuous classifier scores. Threshold-dependent metrics are then summarized in the following table.
+
+\begin{table}[H]
+\centering
+\caption{Held-out Random Forest AUC and AP by split. (part 1 of 2)}
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Scenario & Seed & X AUC & Oracle AUC & Delta AUC & X AP & Oracle AP \\
+\midrule
+P2 reference & 42 & 0.6505 & 0.9995 & 0.3490 & 0.5996 & 0.9994 \\
+P2 reference & 123 & 0.6518 & 0.9995 & 0.3477 & 0.6015 & 0.9995 \\
+P2 reference & 2026 & 0.6555 & 0.9996 & 0.3441 & 0.6034 & 0.9995 \\
+P2 reference & 3407 & 0.6526 & 0.9995 & 0.3468 & 0.6013 & 0.9995 \\
+P2 reference & 7777 & 0.6496 & 0.9994 & 0.3498 & 0.5984 & 0.9994 \\
+\midrule
+P3 feature & 42 & 0.9371 & 0.9997 & 0.0626 & 0.8847 & 0.9996 \\
+P3 feature & 123 & 0.9422 & 0.9997 & 0.0575 & 0.8935 & 0.9996 \\
+P3 feature & 2026 & 0.9331 & 0.9997 & 0.0666 & 0.8784 & 0.9997 \\
+P3 feature & 3407 & 0.9392 & 0.9996 & 0.0604 & 0.8889 & 0.9996 \\
+P3 feature & 7777 & 0.9369 & 0.9997 & 0.0628 & 0.8845 & 0.9996 \\
+\midrule
+P3 rare10 & 42 & 0.9390 & 0.9993 & 0.0603 & 0.5222 & 0.9962 \\
+P3 rare10 & 123 & 0.9365 & 0.9989 & 0.0623 & 0.5237 & 0.9934 \\
+P3 rare10 & 2026 & 0.9316 & 0.9991 & 0.0675 & 0.4978 & 0.9951 \\
+P3 rare10 & 3407 & 0.9400 & 0.9988 & 0.0589 & 0.5152 & 0.9950 \\
+P3 rare10 & 7777 & 0.9336 & 0.9993 & 0.0657 & 0.4994 & 0.9959 \\
+\midrule
+P3 rare5 & 42 & 0.9379 & 0.9986 & 0.0607 & 0.3670 & 0.9902 \\
+P3 rare5 & 123 & 0.9404 & 0.9989 & 0.0586 & 0.3545 & 0.9904 \\
+P3 rare5 & 2026 & 0.9280 & 0.9985 & 0.0705 & 0.3360 & 0.9882 \\
+P3 rare5 & 3407 & 0.9395 & 0.9988 & 0.0593 & 0.3640 & 0.9911 \\
+P3 rare5 & 7777 & 0.9336 & 0.9994 & 0.0658 & 0.3393 & 0.9939 \\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Held-out Random Forest AUC and AP by split. (part 2 of 2)}
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Scenario & Seed & X AUC & Oracle AUC & Delta AUC & X AP & Oracle AP \\
+\midrule
+P3 pilot natural & 42 & 0.9371 & 0.9959 & 0.0588 & 0.8847 & 0.9958 \\
+P3 pilot natural & 123 & 0.9422 & 0.9969 & 0.0547 & 0.8935 & 0.9967 \\
+P3 pilot natural & 2026 & 0.9331 & 0.9972 & 0.0641 & 0.8784 & 0.9971 \\
+P3 pilot natural & 3407 & 0.9392 & 0.9960 & 0.0568 & 0.8889 & 0.9960 \\
+P3 pilot natural & 7777 & 0.9369 & 0.9966 & 0.0597 & 0.8845 & 0.9967 \\
+\midrule
+P3 pilot10 & 42 & 0.9390 & 0.9912 & 0.0523 & 0.5222 & 0.9568 \\
+P3 pilot10 & 123 & 0.9365 & 0.9932 & 0.0567 & 0.5237 & 0.9656 \\
+P3 pilot10 & 2026 & 0.9316 & 0.9897 & 0.0581 & 0.4978 & 0.9601 \\
+P3 pilot10 & 3407 & 0.9400 & 0.9918 & 0.0518 & 0.5152 & 0.9660 \\
+P3 pilot10 & 7777 & 0.9336 & 0.9928 & 0.0592 & 0.4994 & 0.9669 \\
+\midrule
+P3 pilot5 & 42 & 0.9379 & 0.9838 & 0.0459 & 0.3670 & 0.9145 \\
+P3 pilot5 & 123 & 0.9404 & 0.9877 & 0.0474 & 0.3545 & 0.9390 \\
+P3 pilot5 & 2026 & 0.9280 & 0.9824 & 0.0544 & 0.3360 & 0.9122 \\
+P3 pilot5 & 3407 & 0.9395 & 0.9909 & 0.0514 & 0.3640 & 0.9325 \\
+P3 pilot5 & 7777 & 0.9336 & 0.9921 & 0.0584 & 0.3393 & 0.9387 \\
+\midrule
+All-nine reference & 42 & 0.9981 & 0.9997 & 0.0017 & 0.9977 & 0.9997 \\
+All-nine reference & 123 & 0.9982 & 0.9998 & 0.0016 & 0.9978 & 0.9998 \\
+All-nine reference & 2026 & 0.9981 & 0.9998 & 0.0018 & 0.9976 & 0.9998 \\
+All-nine reference & 3407 & 0.9980 & 0.9998 & 0.0018 & 0.9976 & 0.9998 \\
+All-nine reference & 7777 & 0.9982 & 0.9998 & 0.0016 & 0.9978 & 0.9998 \\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Mean threshold-dependent classifier metrics across five repeated splits.}
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrr}
+\toprule
+Scenario & Predictors & Precision & Recall & F1 & Specificity & Balanced acc. \\
+\midrule
+P2 reference & X & 0.539 & 0.940 & 0.685 & 0.254 & 0.597 \\
+P2 reference & Oracle & 0.989 & 0.990 & 0.990 & 0.990 & 0.990 \\
+\midrule
+P3 feature & X & 0.860 & 0.990 & 0.921 & 0.851 & 0.921 \\
+P3 feature & Oracle & 0.994 & 0.990 & 0.992 & 0.994 & 0.992 \\
+\midrule
+P3 rare10 & X & 0.426 & 0.988 & 0.596 & 0.852 & 0.920 \\
+P3 rare10 & Oracle & 0.919 & 0.988 & 0.952 & 0.990 & 0.989 \\
+\midrule
+P3 rare5 & X & 0.257 & 0.987 & 0.408 & 0.850 & 0.918 \\
+P3 rare5 & Oracle & 0.854 & 0.987 & 0.916 & 0.991 & 0.989 \\
+\midrule
+P3 pilot natural & X & 0.860 & 0.990 & 0.921 & 0.851 & 0.921 \\
+P3 pilot natural & Oracle & 0.969 & 0.970 & 0.970 & 0.971 & 0.971 \\
+\midrule
+P3 pilot10 & X & 0.426 & 0.988 & 0.596 & 0.852 & 0.920 \\
+P3 pilot10 & Oracle & 0.785 & 0.933 & 0.846 & 0.968 & 0.951 \\
+\midrule
+P3 pilot5 & X & 0.257 & 0.987 & 0.408 & 0.850 & 0.918 \\
+P3 pilot5 & Oracle & 0.610 & 0.922 & 0.716 & 0.959 & 0.940 \\
+\midrule
+All-nine reference & X & 0.985 & 0.988 & 0.987 & 0.986 & 0.987 \\
+All-nine reference & Oracle & 0.995 & 0.993 & 0.994 & 0.995 & 0.994 \\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+\clearpage
+\section{Further exploration -- complete subset AUC summary}
+
+Each pair of validation and held-out AUC columns gives the five-split mean and sample SD. The two starting mappings and all distinct subsets of the three remaining candidates are listed separately. The order-specific tables in the main text reuse these same subset scores.
+
+\begin{table}[H]
+\centering
+\caption{All distinct further-exploration AUC results, mean and sample SD.}
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l L{0.19\linewidth} rrrr}
+\toprule
+Base & Added set & Val X & Val oracle & Test X & Test oracle \\
+\midrule
+Original five & Base & 0.6557 \(\pm\) 0.0038 & 0.9995 \(\pm\) 0.00002 & 0.6520 \(\pm\) 0.0023 & 0.9995 \(\pm\) 0.00005 \\
+Original five & \texttt{flag} & 0.9568 \(\pm\) 0.0019 & 0.9995 \(\pm\) 0.00004 & 0.9570 \(\pm\) 0.0018 & 0.9994 \(\pm\) 0.00006 \\
+Original five & \texttt{service} & 0.9638 \(\pm\) 0.0022 & 0.9996 \(\pm\) 0.00004 & 0.9643 \(\pm\) 0.0016 & 0.9996 \(\pm\) 0.00006 \\
+Original five & \texttt{src\_bytes} & 0.9784 \(\pm\) 0.0015 & 0.9998 \(\pm\) 0.00002 & 0.9783 \(\pm\) 0.0015 & 0.9997 \(\pm\) 0.00003 \\
+Original five & \texttt{flag} + \texttt{service} & 0.9829 \(\pm\) 0.0013 & 0.9996 \(\pm\) 0.00003 & 0.9829 \(\pm\) 0.0012 & 0.9996 \(\pm\) 0.00006 \\
+Original five & \texttt{flag} + \texttt{src\_bytes} & 0.9898 \(\pm\) 0.0007 & 0.9997 \(\pm\) 0.00003 & 0.9895 \(\pm\) 0.0012 & 0.9997 \(\pm\) 0.00001 \\
+Original five & \texttt{service} + \texttt{src\_bytes} & 0.9972 \(\pm\) 0.0001 & 0.9998 \(\pm\) 0.00003 & 0.9972 \(\pm\) 0.0002 & 0.9998 \(\pm\) 0.00003 \\
+Original five & \texttt{flag} + \texttt{service} + \texttt{src\_bytes} & 0.9980 \(\pm\) 0.0002 & 0.9997 \(\pm\) 0.00004 & 0.9980 \(\pm\) 0.0002 & 0.9997 \(\pm\) 0.00005 \\
+\midrule
+Selected six & Base & 0.9368 \(\pm\) 0.0029 & 0.9997 \(\pm\) 0.00003 & 0.9377 \(\pm\) 0.0033 & 0.9997 \(\pm\) 0.00003 \\
+Selected six & \texttt{flag} & 0.9818 \(\pm\) 0.0013 & 0.9997 \(\pm\) 0.00002 & 0.9826 \(\pm\) 0.0013 & 0.9996 \(\pm\) 0.00004 \\
+Selected six & \texttt{service} & 0.9899 \(\pm\) 0.0009 & 0.9997 \(\pm\) 0.00001 & 0.9901 \(\pm\) 0.0011 & 0.9997 \(\pm\) 0.00004 \\
+Selected six & \texttt{src\_bytes} & 0.9813 \(\pm\) 0.0010 & 0.9998 \(\pm\) 0.00002 & 0.9814 \(\pm\) 0.0012 & 0.9998 \(\pm\) 0.00002 \\
+Selected six & \texttt{flag} + \texttt{service} & 0.9943 \(\pm\) 0.0003 & 0.9997 \(\pm\) 0.00004 & 0.9946 \(\pm\) 0.0003 & 0.9996 \(\pm\) 0.00005 \\
+Selected six & \texttt{flag} + \texttt{src\_bytes} & 0.9910 \(\pm\) 0.0007 & 0.9998 \(\pm\) 0.00002 & 0.9909 \(\pm\) 0.0009 & 0.9998 \(\pm\) 0.00001 \\
+Selected six & \texttt{service} + \texttt{src\_bytes} & 0.9974 \(\pm\) 0.0001 & 0.9998 \(\pm\) 0.00004 & 0.9974 \(\pm\) 0.0003 & 0.9998 \(\pm\) 0.00004 \\
+Selected six & \texttt{flag} + \texttt{service} + \texttt{src\_bytes} & 0.9981 \(\pm\) 0.0003 & 0.9998 \(\pm\) 0.00003 & 0.9981 \(\pm\) 0.0001 & 0.9998 \(\pm\) 0.00004 \\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
+
+\clearpage
+\section{Additional diagnostic plots}
+
+\begin{figure}[H]
+\centering
+\plotfile{training_curves.png}
+\caption{Phase 2 training objectives, validation energy and stochastic diversity ratio for five neural generators in seed 42. Different training objectives use different scales; validation energy gives a common validation criterion within the fitted scenario.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\plotfile{split_42/P2_reference/CVAE/reliability.png}
+\caption{Phase 2 CVAE binary-feature reliability. The diagonal represents agreement between predicted event probability and observed frequency. Marker sizes reflect bin sample sizes.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\plotfile{split_42/P2_reference/CVAE/correlations.png}
+\caption{Observed and generated class-specific correlation matrices of all 32 W features, for Phase 2 CVAE in seed 42. Undefined constant-feature correlations are omitted from correlation error.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\plotfile{split_42/P3_pilot10/CVAE/actual_generated.png}
+\caption{Generated W distributions and point predictions for CVAE in the 10\% pilot scenario. The difference in shapes and row-level predictions complements the calibration and energy results.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\plotfile{split_42/P3_pilot10/CVAE/correlations.png}
+\caption{Class-specific observed and generated correlations in the 10\% pilot scenario, showing the joint dependence comparison at the smaller measurement budget.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\plotfile{classwise_crps.png}
+\caption{Normal and attack CRPS comparisons for all scenario/model groups. Individual points represent split variation. The tabulated class-wise results provide precise numerical comparisons.}
+\end{figure}
+
+\end{document}
+

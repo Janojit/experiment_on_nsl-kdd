@@ -1,0 +1,18 @@
+{
+  "state": "complete",
+  "fingerprint": "748ad14d7aaae03c0d8fb88a738b6b5c4c4baec7e5b814db334bc7a9a1d837fe",
+  "seed": 2026,
+  "scenario": "P2 reference",
+  "model": "RF",
+  "mode": "final",
+  "train_seed": 2746017955,
+  "n_test": 29657,
+  "budget": 118860,
+  "training_seconds": 2.5616523000062443,
+  "sampling_seconds": 2.6723390000406653,
+  "seconds": 5.574331799987704,
+  "checkpoint_hash": "1bda127b5ebb9ba51a6d81c9f7ee6b14142f380286469eaa6685322465dbbbda",
+  "metrics_hash": "bcec50015d61a92a815ed6f3043213e670a357b12f0c46e6650a0dd1278df60a",
+  "draws": 1,
+  "cuda_peak_bytes": 17933824
+}

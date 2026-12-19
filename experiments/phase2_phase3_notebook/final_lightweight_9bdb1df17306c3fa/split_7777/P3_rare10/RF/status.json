@@ -1,0 +1,18 @@
+{
+  "state": "complete",
+  "fingerprint": "c31c4a1f62b2b1d1a2c64f2aaab0234d42113a8800da6550c3cb7aa0e0a5e9ed",
+  "seed": 7777,
+  "scenario": "P3 rare10",
+  "model": "RF",
+  "mode": "final",
+  "train_seed": 3095387949,
+  "n_test": 17123,
+  "budget": 68493,
+  "training_seconds": 3.259195299993735,
+  "sampling_seconds": 1.769549900025595,
+  "seconds": 5.262559599999804,
+  "checkpoint_hash": "76cdbe69ff53ec826766e8c1aaf484ff75120c4aa2d173ab0612a5aac888c512",
+  "metrics_hash": "924c04c4da46d64836e6bd5e994cf4f260b3ea44e8eaefc31fa351efc40b857f",
+  "draws": 1,
+  "cuda_peak_bytes": 18152960
+}

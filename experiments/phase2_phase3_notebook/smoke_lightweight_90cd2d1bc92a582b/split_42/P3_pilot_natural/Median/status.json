@@ -1,0 +1,18 @@
+{
+  "state": "complete",
+  "fingerprint": "daf9f5d7bf80113ca9e65881a4297b29b17fb84d8857ff9abd38c9729d9f6735",
+  "seed": 42,
+  "scenario": "P3 pilot natural",
+  "model": "Median",
+  "mode": "smoke",
+  "train_seed": 811145878,
+  "n_test": 450,
+  "budget": 2000,
+  "training_seconds": 0.015476400032639503,
+  "sampling_seconds": 0.005069200007710606,
+  "seconds": 0.07432399998651817,
+  "checkpoint_hash": "8a0a4e8b30fee5de0115f67ad35c2c38a8f4e1e2c0f2fdcb02cf56e899a2dc6d",
+  "metrics_hash": "f9cf9a9583191c314b35c16beaa03b8862f0e00fd7545aeb27520be0a3ebdca4",
+  "draws": 1,
+  "cuda_peak_bytes": 17199616
+}

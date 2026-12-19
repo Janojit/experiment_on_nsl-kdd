@@ -1,0 +1,12 @@
+split,step,added,added_name,auc_x,auc_xw,delta,qualifies,path,selected
+42,0,[],(base),0.6427474716007077,0.9960279931908455,0.3532805215901378,False,True,False
+42,1,['service'],service,0.959378720279487,0.997852668587768,0.03847394830828099,False,False,False
+42,1,['flag'],flag,0.9432459195140132,0.996895826611333,0.05364990709731987,False,False,False
+42,1,['src_bytes'],src_bytes,0.9686300470632738,0.9968235071596256,0.02819346009635182,False,False,False
+42,1,['dst_bytes'],dst_bytes,0.8977514213553779,0.9940364267515214,0.09628500539614349,False,True,True
+42,2,"['dst_bytes', 'service']",dst_bytes+service,0.981630859266347,0.9972296086961359,0.015598749429788894,False,False,False
+42,2,"['dst_bytes', 'flag']",dst_bytes+flag,0.9727967600885634,0.9963339601019148,0.023537200013351356,False,False,False
+42,2,"['dst_bytes', 'src_bytes']",dst_bytes+src_bytes,0.9680125502063885,0.9960391192603388,0.02802656905395029,False,True,False
+42,3,"['dst_bytes', 'src_bytes', 'service']",dst_bytes+src_bytes+service,0.9936859555624784,0.9976245841631528,0.003938628600674399,False,False,False
+42,3,"['dst_bytes', 'src_bytes', 'flag']",dst_bytes+src_bytes+flag,0.981552976779893,0.9955161939941477,0.013963217214254753,False,True,False
+42,4,"['dst_bytes', 'src_bytes', 'flag', 'service']",dst_bytes+src_bytes+flag+service,0.9895637468151627,0.9957665305577499,0.0062027837425872034,False,True,False

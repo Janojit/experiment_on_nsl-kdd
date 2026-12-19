@@ -1,0 +1,74 @@
+{
+  "mode": "final",
+  "profile": "lightweight",
+  "config": {
+    "seeds": [
+      42,
+      123,
+      2026,
+      3407,
+      7777
+    ],
+    "test_fraction": 0.2,
+    "validation_fraction": 0.2,
+    "pilot_size": 2000,
+    "pilot_validation": 0.2,
+    "prevalences": [
+      0.1,
+      0.05
+    ],
+    "draws": 100,
+    "batch": 1024,
+    "width": 64,
+    "latent": 16,
+    "epochs": 15,
+    "ae_epochs": 10,
+    "patience": 5,
+    "lr": 0.001,
+    "gan_lr": 0.0003,
+    "critic_updates": 2,
+    "gp_weight": 10.0,
+    "diffusion_steps": 64,
+    "ddim_candidates": [
+      12,
+      20
+    ],
+    "val_rows": 512,
+    "val_draws": 24,
+    "energy_pairs": 16,
+    "chunk": 256,
+    "trees": 40,
+    "rf_depths": [
+      16
+    ],
+    "auc_low": 0.75,
+    "auc_high": 0.85,
+    "auc_target": 0.8,
+    "min_delta": 0.05,
+    "oracle_ceiling": 0.95,
+    "sparse_n": 100,
+    "sampling_seed": 48017,
+    "pit_seed": 61031,
+    "pair_seed": 1913
+  },
+  "input_hashes": {
+    "KDDTrain+.txt": "1b86d2f957b33082081bba410fe129b475efebcc13c9014c3f447c8271aadf95",
+    "KDDTest+.txt": "fa46b0935342616aa83b7c2578db355b6a7aaabbc492248172c7a1e8b7ab8f84"
+  },
+  "implementation_hash": "a5df57cadc4cea2bdfe8d97646ce713e69ffd2fc3c7e8d519b9b15894668b215",
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.15.3",
+    "scikit-learn": "1.7.2",
+    "torch": "2.6.0+cu124",
+    "matplotlib": "3.10.9",
+    "seaborn": "0.13.2",
+    "joblib": "1.6.0"
+  },
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+  "cuda": "12.4",
+  "python": "3.10.11 (tags/v3.10.11:7d4cc5a, Apr  5 2023, 00:38:17) [MSC v.1929 64 bit (AMD64)]",
+  "executable": "C:\\Projects\\research\\nsl-kdd-generative-research\\.venv\\Scripts\\python.exe"
+}

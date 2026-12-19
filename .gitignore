@@ -1,0 +1,7 @@
+AGENTS.md
+.vscode/
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+*.tmp
+experiments/**/all_metrics_long.csv

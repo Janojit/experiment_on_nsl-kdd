@@ -1,0 +1,3 @@
+mapping,groups,duplicate_groups,extra_rows,rows_in_duplicates,largest_group
+all predictors + Y,147888,628,629,1257,3
+Phase 2 X + W + Y,120628,10162,27889,38051,459

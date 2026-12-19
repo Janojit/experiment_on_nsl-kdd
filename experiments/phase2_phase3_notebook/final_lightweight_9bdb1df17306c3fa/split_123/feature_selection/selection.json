@@ -1,0 +1,170 @@
+{
+  "key": "e73d8fde961c69f001d3adaf673f86ca438b91cd227c585a774beca9f25f6e4e",
+  "rows": [
+    {
+      "split": 123,
+      "step": 0,
+      "added": [],
+      "added_name": "(base)",
+      "auc_x": 0.6553188774511213,
+      "auc_xw": 0.9995108377827798,
+      "delta": 0.34419196033165855,
+      "qualifies": false,
+      "path": true,
+      "selected": false
+    },
+    {
+      "split": 123,
+      "step": 1,
+      "added": [
+        "service"
+      ],
+      "added_name": "service",
+      "auc_x": 0.9646268601380926,
+      "auc_xw": 0.9995609873475252,
+      "delta": 0.034934127209432564,
+      "qualifies": false,
+      "path": false,
+      "selected": false
+    },
+    {
+      "split": 123,
+      "step": 1,
+      "added": [
+        "flag"
+      ],
+      "added_name": "flag",
+      "auc_x": 0.9539641751770763,
+      "auc_xw": 0.999445978199291,
+      "delta": 0.04548180302221472,
+      "qualifies": false,
+      "path": false,
+      "selected": false
+    },
+    {
+      "split": 123,
+      "step": 1,
+      "added": [
+        "src_bytes"
+      ],
+      "added_name": "src_bytes",
+      "auc_x": 0.9768144245897541,
+      "auc_xw": 0.9997515791047275,
+      "delta": 0.022937154514973357,
+      "qualifies": false,
+      "path": false,
+      "selected": false
+    },
+    {
+      "split": 123,
+      "step": 1,
+      "added": [
+        "dst_bytes"
+      ],
+      "added_name": "dst_bytes",
+      "auc_x": 0.9352076597774073,
+      "auc_xw": 0.9996731623252804,
+      "delta": 0.06446550254787309,
+      "qualifies": false,
+      "path": true,
+      "selected": true
+    },
+    {
+      "split": 123,
+      "step": 2,
+      "added": [
+        "dst_bytes",
+        "service"
+      ],
+      "added_name": "dst_bytes+service",
+      "auc_x": 0.9885984585007066,
+      "auc_xw": 0.9996644044192571,
+      "delta": 0.01106594591855048,
+      "qualifies": false,
+      "path": false,
+      "selected": false
+    },
+    {
+      "split": 123,
+      "step": 2,
+      "added": [
+        "dst_bytes",
+        "flag"
+      ],
+      "added_name": "dst_bytes+flag",
+      "auc_x": 0.9816956394325608,
+      "auc_xw": 0.9996574449167794,
+      "delta": 0.017961805484218663,
+      "qualifies": false,
+      "path": false,
+      "selected": false
+    },
+    {
+      "split": 123,
+      "step": 2,
+      "added": [
+        "dst_bytes",
+        "src_bytes"
+      ],
+      "added_name": "dst_bytes+src_bytes",
+      "auc_x": 0.980507306158063,
+      "auc_xw": 0.9998135938762961,
+      "delta": 0.01930628771823306,
+      "qualifies": false,
+      "path": true,
+      "selected": false
+    },
+    {
+      "split": 123,
+      "step": 3,
+      "added": [
+        "dst_bytes",
+        "src_bytes",
+        "service"
+      ],
+      "added_name": "dst_bytes+src_bytes+service",
+      "auc_x": 0.9978237649940742,
+      "auc_xw": 0.9997761714751036,
+      "delta": 0.0019524064810293451,
+      "qualifies": false,
+      "path": false,
+      "selected": false
+    },
+    {
+      "split": 123,
+      "step": 3,
+      "added": [
+        "dst_bytes",
+        "src_bytes",
+        "flag"
+      ],
+      "added_name": "dst_bytes+src_bytes+flag",
+      "auc_x": 0.990376451762149,
+      "auc_xw": 0.9998189961812266,
+      "delta": 0.009442544419077659,
+      "qualifies": false,
+      "path": true,
+      "selected": false
+    },
+    {
+      "split": 123,
+      "step": 4,
+      "added": [
+        "dst_bytes",
+        "src_bytes",
+        "flag",
+        "service"
+      ],
+      "added_name": "dst_bytes+src_bytes+flag+service",
+      "auc_x": 0.9981993723933434,
+      "auc_xw": 0.999745006241276,
+      "delta": 0.0015456338479326037,
+      "qualifies": false,
+      "path": true,
+      "selected": false
+    }
+  ],
+  "selected": [
+    "dst_bytes"
+  ]
+}

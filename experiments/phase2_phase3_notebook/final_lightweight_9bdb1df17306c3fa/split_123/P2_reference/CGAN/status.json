@@ -1,0 +1,18 @@
+{
+  "state": "complete",
+  "fingerprint": "0c8f33ede073c7bc983bc90a06d944e44f57d49adcc0006f6b5d7d97328ceac4",
+  "seed": 123,
+  "scenario": "P2 reference",
+  "model": "CGAN",
+  "mode": "final",
+  "train_seed": 1886196957,
+  "n_test": 29705,
+  "budget": 118812,
+  "training_seconds": 11.159996000002138,
+  "sampling_seconds": 11.359150400036015,
+  "seconds": 23.216054699965753,
+  "checkpoint_hash": "8727f0eff913225d919dfb059b01c8d57519d9638b6721875ebe27c431d4810f",
+  "metrics_hash": "e1c2931cd18fa1fe194da9530963b5ee9e486c3c47f6aa7e0bcb3f06e9f0621f",
+  "draws": 100,
+  "cuda_peak_bytes": 37128704
+}

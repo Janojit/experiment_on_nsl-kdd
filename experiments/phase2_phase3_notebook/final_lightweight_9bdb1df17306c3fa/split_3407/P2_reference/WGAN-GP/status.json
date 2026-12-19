@@ -1,0 +1,18 @@
+{
+  "state": "complete",
+  "fingerprint": "7e15e5032d0f28a11383e2529c0d43d668953ebadd24b5549316dc36b3017f25",
+  "seed": 3407,
+  "scenario": "P2 reference",
+  "model": "WGAN-GP",
+  "mode": "final",
+  "train_seed": 2314358852,
+  "n_test": 29704,
+  "budget": 118813,
+  "training_seconds": 30.299705800018273,
+  "sampling_seconds": 11.782220599998254,
+  "seconds": 42.717619900009595,
+  "checkpoint_hash": "4abf3c91235ebac96574a478e3cbeb9ade6056be278c767cf1189757dcfc6ffd",
+  "metrics_hash": "112239df0a4ec38c1e9b370af24ff73fb056671124e3b09848a0c502692b11b5",
+  "draws": 100,
+  "cuda_peak_bytes": 37128704
+}

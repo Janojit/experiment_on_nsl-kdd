@@ -1,0 +1,13 @@
+{
+  "state": "failed",
+  "fingerprint": "6db9c9fb6ad543076de3c8f8c606e2639818a5e248650b72b2e5642d0fbf3a70",
+  "seed": 42,
+  "scenario": "P2 reference",
+  "model": "RF",
+  "mode": "smoke",
+  "train_seed": 1811552560,
+  "n_test": 450,
+  "budget": 6199,
+  "error": "PicklingError(\"Can't pickle <class '__main__.WSchema'>: it's not found as __main__.WSchema\")",
+  "seconds": 0.08892549999291077
+}

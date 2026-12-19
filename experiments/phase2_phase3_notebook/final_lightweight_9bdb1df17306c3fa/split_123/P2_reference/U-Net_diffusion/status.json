@@ -1,0 +1,18 @@
+{
+  "state": "complete",
+  "fingerprint": "667851980bda63a0e3f82d8fd9e19f027b598a2417d5351b6f95cfbcee1a0a20",
+  "seed": 123,
+  "scenario": "P2 reference",
+  "model": "U-Net diffusion",
+  "mode": "final",
+  "train_seed": 3213272899,
+  "n_test": 29705,
+  "budget": 118812,
+  "training_seconds": 5.71316659997683,
+  "sampling_seconds": 20.394153099972755,
+  "seconds": 26.872547600010876,
+  "checkpoint_hash": "1496b890c6819368407a1cef5b69213ca5c732241387ba7aafd8e43d8a97be89",
+  "metrics_hash": "e87bf3ed75d95f97f2cbfda3b4089b581d36ae3b72391fd81a426ea012e90420",
+  "draws": 100,
+  "cuda_peak_bytes": 83891712
+}

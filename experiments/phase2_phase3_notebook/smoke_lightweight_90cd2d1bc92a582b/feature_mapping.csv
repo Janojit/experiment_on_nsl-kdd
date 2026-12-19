@@ -1,0 +1,42 @@
+feature,role,type,unique,missing,zero_fraction,constant
+duration,X,nonnegative count,3424,0,0.9088050526202388,False
+protocol_type,X,categorical,3,0,,False
+service,add-back,categorical,70,0,,False
+flag,add-back,categorical,11,0,,False
+src_bytes,add-back,nonnegative count,3601,0,0.3839156460203209,False
+dst_bytes,add-back,nonnegative count,10401,0,0.5207013338540369,False
+land,X,binary,2,0,0.9997845364503727,False
+wrong_fragment,X,nonnegative count,3,0,0.9919874492482342,False
+urgent,X,nonnegative count,4,0,0.9998720685174087,False
+hot,W,nonnegative count,29,0,0.9752351582647104,False
+num_failed_logins,W,nonnegative count,6,0,0.9959600584444879,False
+logged_in,W,binary,2,0,0.5972110936795114,False
+num_compromised,W,nonnegative count,96,0,0.9888564945427123,False
+root_shell,W,binary,2,0,0.9984917551526088,False
+su_attempted,W,multivalued discrete,3,0,0.9994344081822283,False
+num_root,W,nonnegative count,91,0,0.99530693455968,False
+num_file_creations,W,nonnegative count,36,0,0.9977847653803942,False
+num_shells,W,nonnegative count,4,0,0.9995556064288936,False
+num_access_files,W,nonnegative count,10,0,0.9970171764848469,False
+num_outbound_cmds,W,nonnegative count,1,0,1.0,True
+is_host_login,W,binary,2,0,0.9999192011688898,False
+is_guest_login,W,binary,2,0,0.9876916447275396,False
+count,W,nonnegative count,512,0,9.426530296195048e-05,False
+srv_count,W,nonnegative count,512,0,9.426530296195048e-05,False
+serror_rate,W,bounded rate,99,0,0.7138778725667768,False
+srv_serror_rate,W,bounded rate,94,0,0.7297817758236431,False
+rerror_rate,W,bounded rate,98,0,0.8521852717197358,False
+srv_rerror_rate,W,bounded rate,95,0,0.8528518620763953,False
+same_srv_rate,W,bounded rate,101,0,0.023633658099746158,False
+diff_srv_rate,W,bounded rate,101,0,0.6198886322777863,False
+srv_diff_host_rate,W,bounded rate,87,0,0.7752849842105618,False
+dst_host_count,W,nonnegative count,256,0,2.6932943703414423e-05,False
+dst_host_srv_count,W,nonnegative count,256,0,2.6932943703414423e-05,False
+dst_host_same_srv_rate,W,bounded rate,101,0,0.05591279112828834,False
+dst_host_diff_srv_rate,W,bounded rate,101,0,0.37829339402223316,False
+dst_host_same_src_port_rate,W,bounded rate,101,0,0.509564561632675,False
+dst_host_srv_diff_host_rate,W,bounded rate,75,0,0.6950988775695711,False
+dst_host_serror_rate,W,bounded rate,101,0,0.6686911262683733,False
+dst_host_srv_serror_rate,W,bounded rate,101,0,0.7021149094043106,False
+dst_host_rerror_rate,W,bounded rate,101,0,0.7847384474504602,False
+dst_host_srv_rerror_rate,W,bounded rate,101,0,0.8208420584848872,False

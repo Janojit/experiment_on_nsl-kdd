@@ -1,0 +1,11 @@
+{
+  "mode": "smoke",
+  "profile": "lightweight",
+  "completed_neural": 35,
+  "expected_neural": 175,
+  "completed_all": 84,
+  "expected_all": 420,
+  "failures": [],
+  "elapsed_seconds": 61.46200830000453,
+  "device": "cuda"
+}

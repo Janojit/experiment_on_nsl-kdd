@@ -1,0 +1,18 @@
+{
+  "state": "complete",
+  "fingerprint": "d3a05ff2e355b8a3b4ffc48a6c269255611431be388f883513b1d68052b8b3b9",
+  "seed": 42,
+  "scenario": "P3 rare10",
+  "model": "Latent diffusion",
+  "mode": "smoke",
+  "train_seed": 2156927059,
+  "n_test": 259,
+  "budget": 3574,
+  "training_seconds": 0.20598349999636412,
+  "sampling_seconds": 0.027799699979368597,
+  "seconds": 0.35396889998810366,
+  "checkpoint_hash": "c3b8eb78de983d2a2f585f836d524cf055619b8de4eb08d95a48c45368c6e401",
+  "metrics_hash": "60fedd37be0a48277b5100e7cbe3219b25bcbedb5c16dee36a74b1dda455e3e0",
+  "draws": 8,
+  "cuda_peak_bytes": 20551680
+}

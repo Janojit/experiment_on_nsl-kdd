@@ -1,0 +1,18 @@
+{
+  "state": "complete",
+  "fingerprint": "a2e4e49eeaa8daabe0d99c6b4d14a2a1f34c119d4525e46899e06eded4ae8cd6",
+  "seed": 42,
+  "scenario": "P3 pilot natural",
+  "model": "RF",
+  "mode": "final",
+  "train_seed": 298578274,
+  "n_test": 29704,
+  "budget": 2000,
+  "training_seconds": 0.15764420002233237,
+  "sampling_seconds": 2.831318899989128,
+  "seconds": 3.305451499996707,
+  "checkpoint_hash": "8b06b7a7540aaadd2f4df0cd878481cfd6ea26b8adbe344306717a314afb6340",
+  "metrics_hash": "cd4d87b366f3b545986846b5016f60297cc82176e3a9d89988190e09368c8191",
+  "draws": 1,
+  "cuda_peak_bytes": 18152960
+}

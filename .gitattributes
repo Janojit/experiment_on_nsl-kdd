@@ -1,0 +1,5 @@
+* text=auto
+NSL-KDD99/** -text
+experiments/** -text
+*.ipynb -text
+*.pdf -text

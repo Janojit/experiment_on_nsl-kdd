@@ -1,0 +1,18 @@
+{
+  "state": "complete",
+  "fingerprint": "770a647d3db2cfe8b703074c21a5efefefdcad3a0331c8bf4cb9fbdc7e317155",
+  "seed": 2026,
+  "scenario": "P3 pilot10",
+  "model": "Empirical",
+  "mode": "final",
+  "train_seed": 3934086513,
+  "n_test": 17071,
+  "budget": 2000,
+  "training_seconds": 0.013818499981425703,
+  "sampling_seconds": 4.594424100010656,
+  "seconds": 5.032504700007848,
+  "checkpoint_hash": "500c349f9d4462eb38d675e2a2bfd41d7e2dcf6813d3b609ff1dc1fa6662f0b5",
+  "metrics_hash": "a34567b790b3da6e79f2ba91062fbee9ebe84ddfb0cbde5f2c0adcc609d1450b",
+  "draws": 100,
+  "cuda_peak_bytes": 18152960
+}

@@ -1,0 +1,11 @@
+{
+  "mode": "final",
+  "profile": "lightweight",
+  "completed_neural": 175,
+  "expected_neural": 175,
+  "completed_all": 420,
+  "expected_all": 420,
+  "failures": [],
+  "elapsed_seconds": 4288.429816999997,
+  "device": "cuda"
+}

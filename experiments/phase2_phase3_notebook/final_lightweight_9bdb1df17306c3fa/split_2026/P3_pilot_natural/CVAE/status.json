@@ -1,0 +1,18 @@
+{
+  "state": "complete",
+  "fingerprint": "592ac96c65a96a8b65158be9689a6a069ab69b8fa79ed49441ce7dec1bfec0f4",
+  "seed": 2026,
+  "scenario": "P3 pilot natural",
+  "model": "CVAE",
+  "mode": "final",
+  "train_seed": 609252986,
+  "n_test": 29657,
+  "budget": 2000,
+  "training_seconds": 0.5227128000115044,
+  "sampling_seconds": 10.934219799994025,
+  "seconds": 12.131615499965847,
+  "checkpoint_hash": "65c6166592b07c5078f151f549675e7ab0194af0a3dbd316c0a29d19a77f5181",
+  "metrics_hash": "34edbcfa661cc5c7e0e67dc1f5002c4184127c3eb381c271587bc6d0abf826e0",
+  "draws": 100,
+  "cuda_peak_bytes": 37350912
+}

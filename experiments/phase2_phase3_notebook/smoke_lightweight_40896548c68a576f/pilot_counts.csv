@@ -1,0 +1,7 @@
+split,population,partition,n,normal,attack,prevalence,total_measured
+42,natural,pilot_fit,1600,830,770,0.48125,2000
+42,natural,pilot_validation,400,208,192,0.48,2000
+42,rare10,pilot_fit,1600,1440,160,0.1,2000
+42,rare10,pilot_validation,400,360,40,0.1,2000
+42,rare5,pilot_fit,1604,1522,82,0.05112219451371571,2000
+42,rare5,pilot_validation,396,378,18,0.045454545454545456,2000

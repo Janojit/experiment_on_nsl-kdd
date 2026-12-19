@@ -1,0 +1,13 @@
+{
+  "state": "failed",
+  "fingerprint": "1911b961d5ad1b712d77dafff47aa749d5bd5cfc72e3fed65e7a698db7972222",
+  "seed": 42,
+  "scenario": "P2 reference",
+  "model": "Median",
+  "mode": "smoke",
+  "train_seed": 638241954,
+  "n_test": 450,
+  "budget": 6199,
+  "error": "PicklingError(\"Can't pickle <class '__main__.WSchema'>: it's not found as __main__.WSchema\")",
+  "seconds": 0.012311899976339191
+}

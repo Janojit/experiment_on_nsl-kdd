@@ -1,0 +1,18 @@
+{
+  "state": "complete",
+  "fingerprint": "04a460c9f528e60ffb9d7de85f4e7e131a95b788acf44473540b9974be664b12",
+  "seed": 2026,
+  "scenario": "P3 pilot natural",
+  "model": "WGAN-GP",
+  "mode": "final",
+  "train_seed": 2698314878,
+  "n_test": 29657,
+  "budget": 2000,
+  "training_seconds": 0.3937415000400506,
+  "sampling_seconds": 10.943533700017724,
+  "seconds": 12.026048900035676,
+  "checkpoint_hash": "d5a120188c27fbbca25bcd784cd81ccc27492b022b5494b25108b403ceb2a3e3",
+  "metrics_hash": "704fb29115ffb56be8ce40551a7dabdb647bd5588453c14a01877a86012f4151",
+  "draws": 100,
+  "cuda_peak_bytes": 37335552
+}

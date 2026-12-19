@@ -1,0 +1,18 @@
+{
+  "state": "complete",
+  "fingerprint": "83566f414db199b555a782bacf12860c63fea6b815e7c47524aff99b7fc14b66",
+  "seed": 42,
+  "scenario": "P3 feature",
+  "model": "CVAE",
+  "mode": "final",
+  "train_seed": 4189548858,
+  "n_test": 29704,
+  "budget": 118813,
+  "training_seconds": 10.258823700016364,
+  "sampling_seconds": 11.881922199972905,
+  "seconds": 23.331325599981938,
+  "checkpoint_hash": "174a849d5a2e657a282aa196643df8217c059f024e7bdbcc407cfcf643d9d11f",
+  "metrics_hash": "a050e65d9e1e517ab28bb6f307a8ad5368baabddbf3596039cb39c4ae47fbcd8",
+  "draws": 100,
+  "cuda_peak_bytes": 37350912
+}

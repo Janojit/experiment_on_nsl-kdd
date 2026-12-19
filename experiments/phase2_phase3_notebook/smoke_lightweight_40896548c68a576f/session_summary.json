@@ -1,0 +1,103 @@
+{
+  "mode": "smoke",
+  "profile": "lightweight",
+  "completed_neural": 5,
+  "expected_neural": 175,
+  "completed_all": 5,
+  "expected_all": 420,
+  "failures": [
+    {
+      "state": "failed",
+      "fingerprint": "b46583298aac1c5fa1dba1dcd096e873fbc2f63a2c15b619f39918c5c10c3ad3",
+      "seed": 42,
+      "scenario": "P2 reference",
+      "model": "Empirical",
+      "mode": "smoke",
+      "train_seed": 3043140569,
+      "n_test": 450,
+      "budget": 6199,
+      "error": "PicklingError(\"Can't pickle <class '__main__.WSchema'>: it's not found as __main__.WSchema\")",
+      "seconds": 0.023710499983280897
+    },
+    {
+      "state": "failed",
+      "fingerprint": "d3406ba0524dc5f0fcbdbf98409805448502a3bb7b7a3c9eef72c477da80fd73",
+      "seed": 42,
+      "scenario": "P2 reference",
+      "model": "Mean",
+      "mode": "smoke",
+      "train_seed": 419711178,
+      "n_test": 450,
+      "budget": 6199,
+      "error": "PicklingError(\"Can't pickle <class '__main__.WSchema'>: it's not found as __main__.WSchema\")",
+      "seconds": 0.008808800019323826
+    },
+    {
+      "state": "failed",
+      "fingerprint": "1911b961d5ad1b712d77dafff47aa749d5bd5cfc72e3fed65e7a698db7972222",
+      "seed": 42,
+      "scenario": "P2 reference",
+      "model": "Median",
+      "mode": "smoke",
+      "train_seed": 638241954,
+      "n_test": 450,
+      "budget": 6199,
+      "error": "PicklingError(\"Can't pickle <class '__main__.WSchema'>: it's not found as __main__.WSchema\")",
+      "seconds": 0.012311899976339191
+    },
+    {
+      "state": "failed",
+      "fingerprint": "571d81e9905dfcd31ca32a971e31546dda5147eea0082ea120c81fc608944003",
+      "seed": 42,
+      "scenario": "P2 reference",
+      "model": "Class mean",
+      "mode": "smoke",
+      "train_seed": 3007484594,
+      "n_test": 450,
+      "budget": 6199,
+      "error": "PicklingError(\"Can't pickle <class '__main__.WSchema'>: it's not found as __main__.WSchema\")",
+      "seconds": 0.008903499983716756
+    },
+    {
+      "state": "failed",
+      "fingerprint": "503a4af28fd1f6dd11961624700d58eec21d04d5fac25e2b0be09e3797dc351f",
+      "seed": 42,
+      "scenario": "P2 reference",
+      "model": "Class median",
+      "mode": "smoke",
+      "train_seed": 1316015340,
+      "n_test": 450,
+      "budget": 6199,
+      "error": "PicklingError(\"Can't pickle <class '__main__.WSchema'>: it's not found as __main__.WSchema\")",
+      "seconds": 0.010557300003711134
+    },
+    {
+      "state": "failed",
+      "fingerprint": "6db9c9fb6ad543076de3c8f8c606e2639818a5e248650b72b2e5642d0fbf3a70",
+      "seed": 42,
+      "scenario": "P2 reference",
+      "model": "RF",
+      "mode": "smoke",
+      "train_seed": 1811552560,
+      "n_test": 450,
+      "budget": 6199,
+      "error": "PicklingError(\"Can't pickle <class '__main__.WSchema'>: it's not found as __main__.WSchema\")",
+      "seconds": 0.08892549999291077
+    },
+    {
+      "state": "failed",
+      "fingerprint": "1a276361ccd235940997c8fd149071d8961fa4f1170660729875ad34291650bb",
+      "seed": 42,
+      "scenario": "P2 reference",
+      "model": "MLP",
+      "mode": "smoke",
+      "train_seed": 2306595028,
+      "n_test": 450,
+      "budget": 6199,
+      "error": "PicklingError(\"Can't pickle <class '__main__.WSchema'>: it's not found as __main__.WSchema\")",
+      "seconds": 0.07531039998866618
+    }
+  ],
+  "elapsed_seconds": 25.68563979997998,
+  "device": "cuda"
+}

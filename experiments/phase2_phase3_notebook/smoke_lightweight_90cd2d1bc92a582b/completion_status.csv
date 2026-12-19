@@ -1,0 +1,421 @@
+scenario,split,model,state,mode,fingerprint,seed,train_seed,n_test,budget,training_seconds,sampling_seconds,seconds,checkpoint_hash,metrics_hash,draws,cuda_peak_bytes
+P2 reference,42,CVAE,complete,smoke,2af7d8b7fe99cccfa1a5028d6e947025fa14fe696efa93072b40a27bfed6e0e7,42.0,251841401.0,450.0,6199.0,2.0690255999797955,0.021387699991464615,2.1875888999784365,577eff853307b8452c36efb2629bf976e9f86c4a9b4a972f3120428cc9db0678,501555027f57397c1000b8e924e17dff5827553d2e62fcbae662f92ec4871af0,8.0,18952192.0
+P2 reference,42,CGAN,complete,smoke,9e2c790e1bc1f4ad1e50eb337f02a8f4ceb064f450a78cbdca7308ac115fd081,42.0,80923012.0,450.0,6199.0,0.13696089998120442,0.023603799985721707,0.30552689998876303,e84049efe9c624a42d0d032da1762673c0ccaf29415ca70afc898244605e8f45,bdef944df78bf9fc8c6473aa6d1fe1f355b526ff622675a89b2baa1eafc44464,8.0,18936832.0
+P2 reference,42,WGAN-GP,complete,smoke,01f1309995bc12a95257db6765f79e2adce8c8caec1962b7ef985cb3b948f50e,42.0,1084876310.0,450.0,6199.0,0.4047017000266351,0.029869599966332316,0.5723057999857701,d09800589089263b29f12fed14e422aef9621d56feb1dd92602b25d50efade06,4d1505daed059450bb6861d8a75e82141d18cd37f17df78eddc167bb6914d0e1,8.0,18936832.0
+P2 reference,42,U-Net diffusion,complete,smoke,2a368865f311f76ba9e1e29461f20045fb72750c02495926514e484813b2a19d,42.0,3716899917.0,450.0,6199.0,0.7421019999892451,0.05164720001630485,1.4080235000001267,a011d805d34882a29a824af51a8dc0e9f1c7d14068e00675f7283561d1c31323,af5b53009b3474e21d4ba9e0941a8eaf014127476e7495bffd1fb1af8cb56a2a,8.0,20725760.0
+P2 reference,42,Latent diffusion,complete,smoke,fcd05c025643ecdec6dccd53cf54c807badfa5a8541c3dc8cec9dcb086a3da11,42.0,2501559990.0,450.0,6199.0,0.1955475999857299,0.036218599998392165,0.32795940001960844,9ab9d9597930f5e71f7e1fecb6c1a27721e906e7dea52b1bb7e43ddc0328476b,6014b4d637aaeea0b85c705e3044b21546cf948ce612b4ce3cab0d6e6f402827,8.0,20536320.0
+P2 reference,42,Empirical,complete,smoke,6f9d07d22c948856be1d0fd91bb70d101a598accd3c3d42c525f93204d9c8ae2,42.0,3043140569.0,450.0,6199.0,0.021438199968542904,0.01635250000981614,0.13071900000795722,9999e30cb8f25e604bd9d7b156bb1d5f9c165731a58c9e8c10d43d2686aadd64,e66853ab150b44fcb4f5cc9ce882f111ab5d1b262f67e6249e535ef2584e6a7e,8.0,17198080.0
+P2 reference,42,Mean,complete,smoke,35ecd94f51c7d4c156c726da3e8b7d127c0cfdf660a08de17b538c0ade81a0ce,42.0,419711178.0,450.0,6199.0,0.032634800008963794,0.008766199985984713,0.10755000001518056,147a7ba611b056ff7d0feb1443d6940ed5263a39ee2a0c6208d5729d5894e516,3bdc007668783b2ae92669e3976775f6a7f2b4d6be7a4b0f88000d0c6a6f9e11,1.0,17043456.0
+P2 reference,42,Median,complete,smoke,d03f2b9c0db1c45e7c69400503a00eccc035d56f5966ffdfa94a6bde10c10522,42.0,638241954.0,450.0,6199.0,0.025466099963523448,0.005292600020766258,0.08571379998466,2d51bf805d1bd7e325574074b4ebde51ceaa0bedf5d55ec2474f27018565b8c6,81c4c2a6f22ffbaedba2932d568a06fab0fc596f1df3a382de52bb8fa8036fde,1.0,17043456.0
+P2 reference,42,Class mean,complete,smoke,2f3526551aea64069e0031497c1a7300ea9e84eda5beb771733d3d23f73468d6,42.0,3007484594.0,450.0,6199.0,0.022771599993575364,0.00559600000269711,0.08581959997536615,536c2804dadc2a4ad65e9e3b045ce023d1468dade8973e8155b04e580cd4ed22,c8d6578dff102458c085b55d4a61f964f25ac3b6a6741ef107a1a54319a8ded2,1.0,17043456.0
+P2 reference,42,Class median,complete,smoke,32322159ad5f61d29f1ca7e4eb56bc4bcd4b1eb28559adf78503c1f5fe64db19,42.0,1316015340.0,450.0,6199.0,0.023563899972941726,0.004814699990674853,0.12885629996890202,da60fab7b9435c3f207d04e9a00eaac8672e5f948211dcae0171afe0e0558af3,cee8961e5f944cc3c72820ff8990f3b6412bbe4d5aa3296eb1c3892c2ca992f9,1.0,17043456.0
+P2 reference,42,RF,complete,smoke,30db1f6c8f8d2ca032165c7abc48a1b58e9487383cb8b587b8399468a3546f73,42.0,1811552560.0,450.0,6199.0,0.079440200002864,0.10846329998457804,0.24755999998888,4e17e115f0b5056e28b61166496b1763fa6924b72d2a0cf0d16107d999630e26,be7d236441da9af895fb6327ec6470c9ef0a2efea58634f9aaae3a67238b1440,1.0,17043456.0
+P2 reference,42,MLP,complete,smoke,f3c5928c10cfb78ebdec29573485b23555bc0e09fdce2b751aeb3b5deaa48f72,42.0,2306595028.0,450.0,6199.0,0.1012951000011526,0.006556299980729818,0.16391340002883226,6f33346ac147aad61e78edfabf07397e0fe0db73f22f593ed068db4955481a79,4c7ae21e0e195a6e68283551096a4e24819608f721e400d80e7b6200047ad0be,1.0,17043456.0
+P2 reference,123,CVAE,pending,smoke,,,,,,,,,,,,
+P2 reference,123,CGAN,pending,smoke,,,,,,,,,,,,
+P2 reference,123,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P2 reference,123,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P2 reference,123,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P2 reference,123,Empirical,pending,smoke,,,,,,,,,,,,
+P2 reference,123,Mean,pending,smoke,,,,,,,,,,,,
+P2 reference,123,Median,pending,smoke,,,,,,,,,,,,
+P2 reference,123,Class mean,pending,smoke,,,,,,,,,,,,
+P2 reference,123,Class median,pending,smoke,,,,,,,,,,,,
+P2 reference,123,RF,pending,smoke,,,,,,,,,,,,
+P2 reference,123,MLP,pending,smoke,,,,,,,,,,,,
+P2 reference,2026,CVAE,pending,smoke,,,,,,,,,,,,
+P2 reference,2026,CGAN,pending,smoke,,,,,,,,,,,,
+P2 reference,2026,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P2 reference,2026,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P2 reference,2026,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P2 reference,2026,Empirical,pending,smoke,,,,,,,,,,,,
+P2 reference,2026,Mean,pending,smoke,,,,,,,,,,,,
+P2 reference,2026,Median,pending,smoke,,,,,,,,,,,,
+P2 reference,2026,Class mean,pending,smoke,,,,,,,,,,,,
+P2 reference,2026,Class median,pending,smoke,,,,,,,,,,,,
+P2 reference,2026,RF,pending,smoke,,,,,,,,,,,,
+P2 reference,2026,MLP,pending,smoke,,,,,,,,,,,,
+P2 reference,3407,CVAE,pending,smoke,,,,,,,,,,,,
+P2 reference,3407,CGAN,pending,smoke,,,,,,,,,,,,
+P2 reference,3407,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P2 reference,3407,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P2 reference,3407,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P2 reference,3407,Empirical,pending,smoke,,,,,,,,,,,,
+P2 reference,3407,Mean,pending,smoke,,,,,,,,,,,,
+P2 reference,3407,Median,pending,smoke,,,,,,,,,,,,
+P2 reference,3407,Class mean,pending,smoke,,,,,,,,,,,,
+P2 reference,3407,Class median,pending,smoke,,,,,,,,,,,,
+P2 reference,3407,RF,pending,smoke,,,,,,,,,,,,
+P2 reference,3407,MLP,pending,smoke,,,,,,,,,,,,
+P2 reference,7777,CVAE,pending,smoke,,,,,,,,,,,,
+P2 reference,7777,CGAN,pending,smoke,,,,,,,,,,,,
+P2 reference,7777,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P2 reference,7777,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P2 reference,7777,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P2 reference,7777,Empirical,pending,smoke,,,,,,,,,,,,
+P2 reference,7777,Mean,pending,smoke,,,,,,,,,,,,
+P2 reference,7777,Median,pending,smoke,,,,,,,,,,,,
+P2 reference,7777,Class mean,pending,smoke,,,,,,,,,,,,
+P2 reference,7777,Class median,pending,smoke,,,,,,,,,,,,
+P2 reference,7777,RF,pending,smoke,,,,,,,,,,,,
+P2 reference,7777,MLP,pending,smoke,,,,,,,,,,,,
+P3 feature,42,CVAE,complete,smoke,df0e521d4a00d35b0e25544f3d24ff236b0d28e166f5e16750d535a0ff824aae,42.0,4189548858.0,450.0,6199.0,0.10120249999454245,0.021728499967139214,0.23569589998805895,460a7dde0dfb30cdfd8163ea4118ec22ad6896d64070c8d910ee637458b0f96c,a75b730a2e1aa293cdc45a82e58d5f22639dd81fe9fbdbe9cc542ea522a6cef4,8.0,18962432.0
+P3 feature,42,CGAN,complete,smoke,994b9bfb04cc2311a0b00eed874a3ecd9181c9f570ce6997752f9cc323988fda,42.0,4278384261.0,450.0,6199.0,0.13393000001087785,0.02471889997832477,0.26191290002316236,7833dd31537521a48ddc9ca2f9a7d10472f2c76d720c90e07477225874afa3b9,73964c892a375dcc8aa7d92bd200cac8d3282d855cf20929901611a8a1f4966c,8.0,18947072.0
+P3 feature,42,WGAN-GP,complete,smoke,045515bc0d1e8df0d43f2ec018b30780f37c11441d1e95732cd441c727aa09ce,42.0,1112313740.0,450.0,6199.0,0.2659696000046097,0.022051400039345026,0.39409950003027916,61a19ac58135f42127f62912bf4058999d4ffe582a81f06c9f715b96d315db6d,80731c24c2fd45fcae1f39777195897d88f38efccc8725878e99315503f5c3a6,8.0,18947072.0
+P3 feature,42,U-Net diffusion,complete,smoke,4475d322261d353dca9249d745097c9d8c950e7bdaf066523e017e6ab2bd84e7,42.0,563462106.0,450.0,6199.0,0.10618460003752261,0.03634230000898242,0.2875939999939874,f4e2d87205c973bd3e897e104b36f4e8c62d96ca5a11cbedbff06b43704ef633,a31db354ca95d66290a6ec1c129a46d0bd34c3185b4519017aeb643cb96ef39e,8.0,20741120.0
+P3 feature,42,Latent diffusion,complete,smoke,c77c3272b595b8535ea99c8c10c4813905095c3439419376ebb8c66b6810f8a9,42.0,2091755605.0,450.0,6199.0,0.24771179998060688,0.04159129998879507,0.43071270000655204,4137d10f563a71b45a9d83653dfe50209f9776be48614f69f3d1c13461e5641e,d4011ca62b302c6f9ad9103810279d220c28009622a60486559cfb21936de34b,8.0,20551680.0
+P3 feature,42,Empirical,complete,smoke,deb6ca9d674a00a56ba0fce7ff55dfc8e32014d30dd0bb975b8fe8aea6267a45,42.0,1690470003.0,450.0,6199.0,0.022728900017682463,0.014979500032495707,0.1355306999757886,53df39b946c026d621bfef8a7b8bbb7947b85c20f723b513e2e829c37991c8b8,ed350600bc14be896b9920cfa6bb5fad0179a1fa30b79ecda6d8f9fbf65bf51c,8.0,17199616.0
+P3 feature,42,Mean,complete,smoke,fa182523f5a8d2972cf91a12a367fab1aa55967de475fe66588342e0a5cb13b7,42.0,3940245146.0,450.0,6199.0,0.020590999978594482,0.005666600016411394,0.09282920003170148,6082c4a24770624510927c51ec5009f4f553c5e876f52ecb6a7449e4861b4f6e,677126bb06c4da5a29a6f589013f40ab39a6b4af7a89a614dcdc25d2198d5ba3,1.0,17199616.0
+P3 feature,42,Median,complete,smoke,5394acd04ad49723173d1de6cd25d5ff78d7406379dcdbd179c11f99617731e2,42.0,892077011.0,450.0,6199.0,0.025681399973109365,0.004897499980870634,0.09421429998474196,248b27e2e0566dc08677e224a5570b93cd64a0b739eb108f1ff3ed30199cff5a,a561c535792d077e665f9b330aadc2d5a775811a25c9dce08558204384450ef7,1.0,17199616.0
+P3 feature,42,Class mean,complete,smoke,f13a63e3db2ee3bab0c9fec1089cd45c0202e45c555a229e81c8e88413d7c8d3,42.0,212525462.0,450.0,6199.0,0.020457500009797513,0.0048052999773062766,0.09270380000816658,cca02a41ab276620f8aae917cc5b2cbe74b3e89dd86db48ae3f56802e837c825,8e2c9bc9eba4c575246bcba751f023a72717757dd42b909d3600704cc07579e9,1.0,17199616.0
+P3 feature,42,Class median,complete,smoke,f97a510022502a0999f595560b3f40297df4fc698bf88e64dc7d99e739de62f5,42.0,4232872328.0,450.0,6199.0,0.021579099993687123,0.005014800000935793,0.08695890003582463,2cc300ce207861a02d3105c0b5880ad38f74b36766c9333360affdd9958d03f7,46335fee8dc4587ba1027d9dc7c7e8078a8f4a5eb3881a312e89ce5b0dcd4fde,1.0,17199616.0
+P3 feature,42,RF,complete,smoke,10578fa2885c93838c905b53cd6f058e6dcb1f207588935d83eb050da3aa5404,42.0,1329784999.0,450.0,6199.0,0.15000949997920543,0.11257640004623681,0.33003349998034537,6647bc368823d3110e82c80af0329e25b2a584c4bafac53da0202b20840728e4,22c87d615f6f5eec293951fbf87b01c8b619b4206e019b1fdae2c52846bf3028,1.0,17199616.0
+P3 feature,42,MLP,complete,smoke,96ba91b412e4d242e2cac8eb8551ba3e92f1b0fc50aaa55f7a9275db98536fa6,42.0,2307280738.0,450.0,6199.0,0.08776899997610599,0.006494500034023076,0.16103179997298867,3dac485cf30463cfbf8cab49f7535939e2c3442540c28ac7581fde4808f5ce80,65c80d928d33b3fd045aa6eadaa5bfbf8a3814f7003914959070eac7f4661904,1.0,17199616.0
+P3 feature,123,CVAE,pending,smoke,,,,,,,,,,,,
+P3 feature,123,CGAN,pending,smoke,,,,,,,,,,,,
+P3 feature,123,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P3 feature,123,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P3 feature,123,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P3 feature,123,Empirical,pending,smoke,,,,,,,,,,,,
+P3 feature,123,Mean,pending,smoke,,,,,,,,,,,,
+P3 feature,123,Median,pending,smoke,,,,,,,,,,,,
+P3 feature,123,Class mean,pending,smoke,,,,,,,,,,,,
+P3 feature,123,Class median,pending,smoke,,,,,,,,,,,,
+P3 feature,123,RF,pending,smoke,,,,,,,,,,,,
+P3 feature,123,MLP,pending,smoke,,,,,,,,,,,,
+P3 feature,2026,CVAE,pending,smoke,,,,,,,,,,,,
+P3 feature,2026,CGAN,pending,smoke,,,,,,,,,,,,
+P3 feature,2026,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P3 feature,2026,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P3 feature,2026,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P3 feature,2026,Empirical,pending,smoke,,,,,,,,,,,,
+P3 feature,2026,Mean,pending,smoke,,,,,,,,,,,,
+P3 feature,2026,Median,pending,smoke,,,,,,,,,,,,
+P3 feature,2026,Class mean,pending,smoke,,,,,,,,,,,,
+P3 feature,2026,Class median,pending,smoke,,,,,,,,,,,,
+P3 feature,2026,RF,pending,smoke,,,,,,,,,,,,
+P3 feature,2026,MLP,pending,smoke,,,,,,,,,,,,
+P3 feature,3407,CVAE,pending,smoke,,,,,,,,,,,,
+P3 feature,3407,CGAN,pending,smoke,,,,,,,,,,,,
+P3 feature,3407,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P3 feature,3407,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P3 feature,3407,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P3 feature,3407,Empirical,pending,smoke,,,,,,,,,,,,
+P3 feature,3407,Mean,pending,smoke,,,,,,,,,,,,
+P3 feature,3407,Median,pending,smoke,,,,,,,,,,,,
+P3 feature,3407,Class mean,pending,smoke,,,,,,,,,,,,
+P3 feature,3407,Class median,pending,smoke,,,,,,,,,,,,
+P3 feature,3407,RF,pending,smoke,,,,,,,,,,,,
+P3 feature,3407,MLP,pending,smoke,,,,,,,,,,,,
+P3 feature,7777,CVAE,pending,smoke,,,,,,,,,,,,
+P3 feature,7777,CGAN,pending,smoke,,,,,,,,,,,,
+P3 feature,7777,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P3 feature,7777,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P3 feature,7777,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P3 feature,7777,Empirical,pending,smoke,,,,,,,,,,,,
+P3 feature,7777,Mean,pending,smoke,,,,,,,,,,,,
+P3 feature,7777,Median,pending,smoke,,,,,,,,,,,,
+P3 feature,7777,Class mean,pending,smoke,,,,,,,,,,,,
+P3 feature,7777,Class median,pending,smoke,,,,,,,,,,,,
+P3 feature,7777,RF,pending,smoke,,,,,,,,,,,,
+P3 feature,7777,MLP,pending,smoke,,,,,,,,,,,,
+P3 rare10,42,CVAE,complete,smoke,e531a01b2fb3301bb3603d80eaba5e56714bb8eb2d798dadbe53fb2e9a0ddc12,42.0,3048190055.0,259.0,3574.0,0.09200619999319315,0.016151399991940707,0.1886963999713771,b7db15d074cec72f12d25de9c3123e352cfc288f64216633cf85541acaeee8a8,dceb85dcbc04b25d03fc2dfd5961e8b231aa42719fbfa0fdd4970d4604336dd0,8.0,18962432.0
+P3 rare10,42,CGAN,complete,smoke,a7cbbf4a27030dddef67935db055803b7b967f683aeac4059e38cfc868f9085f,42.0,72500197.0,259.0,3574.0,0.09522509999806061,0.014027600002009422,0.19187699997564778,8170609dae35cd9e4b34f7b137baa8c1398b8c5289ae889c60eb666109803468,33c1bc7a4c69121132ab868328a74b551afbac274d57f71aa49f04ec1a9d5906,8.0,18947072.0
+P3 rare10,42,WGAN-GP,complete,smoke,6eb23fd9376d9092af5cfdd0a83859b2f6bf8d7c4dc50cc94ac63655778c1845,42.0,4033316653.0,259.0,3574.0,0.2254147999919951,0.014324399991892278,0.3223032000241801,d8c2a30e4b0f8c6cbbd768dec4b13d517059260d63de0921fd61982ad348bcf0,337193a658128553e493df8d7b669c3fd941c1f7d398186ce1ffecec88c2f5c1,8.0,18947072.0
+P3 rare10,42,U-Net diffusion,complete,smoke,c119455a1a7837a7cbef052c7c0e45e8670fdd23f6fbf7a7d6a321f4a6752be1,42.0,3039278123.0,259.0,3574.0,0.11644690000684932,0.02578740002354607,0.22418060002382845,36d33927badb759571330496e8cb5eb1e07ba77db1002a10c1dd5d70dcbdab56,15c662da28d7e60159f1ffa300fba838a0b952eeac174f182007c3ec17a74a98,8.0,20741120.0
+P3 rare10,42,Latent diffusion,complete,smoke,d3a05ff2e355b8a3b4ffc48a6c269255611431be388f883513b1d68052b8b3b9,42.0,2156927059.0,259.0,3574.0,0.20598349999636412,0.027799699979368597,0.35396889998810366,c3b8eb78de983d2a2f585f836d524cf055619b8de4eb08d95a48c45368c6e401,60fedd37be0a48277b5100e7cbe3219b25bcbedb5c16dee36a74b1dda455e3e0,8.0,20551680.0
+P3 rare10,42,Empirical,complete,smoke,4df3a46f3013418a39def8c9f2e1a7e43639ac126aecf2297da09e39a7c40778,42.0,2954327305.0,259.0,3574.0,0.020106100011616945,0.009831700008362532,0.11405239999294281,db2a9381ee84c50c9e033b2c069509d8a740228c20479309a258793e6f214c18,1cba6af3617f765d195665aacf2639a3b1745556f1debc33bb913947763073ca,8.0,17199616.0
+P3 rare10,42,Mean,complete,smoke,4d2204226cd04897bcc46d3614bf7dd3f6b411cc2fdcfeaa5f7786b3c98a7598,42.0,3569346233.0,259.0,3574.0,0.015319500002078712,0.0036989999935030937,0.07589109998662025,d60cb2c59f644fb332ab960d57cbbf6e482835185f88614fb15c38e69380e43e,7134c48866b2dc0c5ec78b3088407686bcb8222d867218b37e9c26c1e9b0aa80,1.0,17199616.0
+P3 rare10,42,Median,complete,smoke,7afda10005125d81987a62c9def0c584d915ef42ae1d30327768ad503cbe32f2,42.0,3265824678.0,259.0,3574.0,0.016260200005490333,0.004281000001356006,0.08015140000497922,b158ccd17a69df34d76230a25c0edbdac8f8d6d7a741f9a6e9b4544bca468807,bbea335ea24a54a449080fadefe50ee11dbb4124047251bebc84364bb8eddd2d,1.0,17199616.0
+P3 rare10,42,Class mean,complete,smoke,65a7f5fa965911264248895efa95f7b2589e131aab1c7eb322ad4835a819c24f,42.0,1585866385.0,259.0,3574.0,0.01729309995425865,0.004382299957796931,0.0780949000036344,03080a98e64189c0ab849c3b243cab7f8376f715b37d8939f5ec0ab96c4e923a,4c71c3c0b87bd854c5868c601650f2ba125bf078e8e5d181262ce5799a217980,1.0,17199616.0
+P3 rare10,42,Class median,complete,smoke,770d3c8b4d5412f8689136358fe5afa190c388f2e02b32b1bceeed05fc61e982,42.0,3928399917.0,259.0,3574.0,0.1565032000071369,0.003723600006196648,0.20834529999410734,5dd4bd3522a70f4adc93056c88bc2cd405615416569d3477d8ef6b6d74712425,4f20eafabe0a00b3f9af90902f4e6d4f1a31f3bcc85c1007de4d45a5528807a4,1.0,17199616.0
+P3 rare10,42,RF,complete,smoke,60c671763d7627d3b8c2794894ef1d86ccdb0ba5930d7337512406854fff1a18,42.0,1688254188.0,259.0,3574.0,0.11428840004373342,0.06904010003199801,0.2345949000446126,13397c73fd6c57e9104a73591adf99dffc54b1249a7a97752bb5b8c02ba7bb67,6c746f02beee55ff52178a27cb0e4662d7371552b860957818b1a1e70c7a3294,1.0,17199616.0
+P3 rare10,42,MLP,complete,smoke,156caaadde10d40319f69e305bc14113632d41fc6e42fbe0af2bd266721eae75,42.0,1157679448.0,259.0,3574.0,0.06056850001914427,0.006060499988961965,0.12214559997664765,387ba6685aefc415a3bc6a4c947bf48cb07ab78da3e59b24f74e0e20d6a83391,5ef68b72cfa86b72921a747368f3d1ce0bd15fb8a15dc2de704f1938c00850cc,1.0,17199616.0
+P3 rare10,123,CVAE,pending,smoke,,,,,,,,,,,,
+P3 rare10,123,CGAN,pending,smoke,,,,,,,,,,,,
+P3 rare10,123,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P3 rare10,123,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P3 rare10,123,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P3 rare10,123,Empirical,pending,smoke,,,,,,,,,,,,
+P3 rare10,123,Mean,pending,smoke,,,,,,,,,,,,
+P3 rare10,123,Median,pending,smoke,,,,,,,,,,,,
+P3 rare10,123,Class mean,pending,smoke,,,,,,,,,,,,
+P3 rare10,123,Class median,pending,smoke,,,,,,,,,,,,
+P3 rare10,123,RF,pending,smoke,,,,,,,,,,,,
+P3 rare10,123,MLP,pending,smoke,,,,,,,,,,,,
+P3 rare10,2026,CVAE,pending,smoke,,,,,,,,,,,,
+P3 rare10,2026,CGAN,pending,smoke,,,,,,,,,,,,
+P3 rare10,2026,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P3 rare10,2026,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P3 rare10,2026,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P3 rare10,2026,Empirical,pending,smoke,,,,,,,,,,,,
+P3 rare10,2026,Mean,pending,smoke,,,,,,,,,,,,
+P3 rare10,2026,Median,pending,smoke,,,,,,,,,,,,
+P3 rare10,2026,Class mean,pending,smoke,,,,,,,,,,,,
+P3 rare10,2026,Class median,pending,smoke,,,,,,,,,,,,
+P3 rare10,2026,RF,pending,smoke,,,,,,,,,,,,
+P3 rare10,2026,MLP,pending,smoke,,,,,,,,,,,,
+P3 rare10,3407,CVAE,pending,smoke,,,,,,,,,,,,
+P3 rare10,3407,CGAN,pending,smoke,,,,,,,,,,,,
+P3 rare10,3407,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P3 rare10,3407,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P3 rare10,3407,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P3 rare10,3407,Empirical,pending,smoke,,,,,,,,,,,,
+P3 rare10,3407,Mean,pending,smoke,,,,,,,,,,,,
+P3 rare10,3407,Median,pending,smoke,,,,,,,,,,,,
+P3 rare10,3407,Class mean,pending,smoke,,,,,,,,,,,,
+P3 rare10,3407,Class median,pending,smoke,,,,,,,,,,,,
+P3 rare10,3407,RF,pending,smoke,,,,,,,,,,,,
+P3 rare10,3407,MLP,pending,smoke,,,,,,,,,,,,
+P3 rare10,7777,CVAE,pending,smoke,,,,,,,,,,,,
+P3 rare10,7777,CGAN,pending,smoke,,,,,,,,,,,,
+P3 rare10,7777,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P3 rare10,7777,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P3 rare10,7777,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P3 rare10,7777,Empirical,pending,smoke,,,,,,,,,,,,
+P3 rare10,7777,Mean,pending,smoke,,,,,,,,,,,,
+P3 rare10,7777,Median,pending,smoke,,,,,,,,,,,,
+P3 rare10,7777,Class mean,pending,smoke,,,,,,,,,,,,
+P3 rare10,7777,Class median,pending,smoke,,,,,,,,,,,,
+P3 rare10,7777,RF,pending,smoke,,,,,,,,,,,,
+P3 rare10,7777,MLP,pending,smoke,,,,,,,,,,,,
+P3 rare5,42,CVAE,complete,smoke,75993e414f52d9db13a177c043b4170b5326731f2fdd6bb30958f6cadab62be3,42.0,4160961690.0,245.0,3385.0,0.10540639999089763,0.017585900030098855,0.20843500003684312,e72d794825b586abdb2bafeb7883897974494e6cb80f9f36b71404fc27f1a630,7850464f0585a7ee12a1f5ce468486d23d82dba3abca5ab2b11b8fe403660a0a,8.0,18962432.0
+P3 rare5,42,CGAN,complete,smoke,4bfb68e28191feb4cd6c48db5c4699f6f93743c38e38be149ecb5e9cb4e22fa0,42.0,1595830102.0,245.0,3385.0,0.08871270000236109,0.010718200006522238,0.20416470000054687,8aa8da3ab4380d41a3d78b9bef1aacbd0a8011271d769752148f3328eccb93e3,6844725afc2ff9246a82e46932785e97914abc9382233403ca492dd80e300f0b,8.0,18947072.0
+P3 rare5,42,WGAN-GP,complete,smoke,8dac121548c066b67cf7ce3a419770148f9248782683f6f43638f35a4e781fc4,42.0,122893044.0,245.0,3385.0,0.1662953000050038,0.013532500015571713,0.2590071000158787,cee57da4a46c39ccc108d70bd5169a8c04bf6e33736d2d85708538e947f2c22f,bf3d38fb5c8f6de6db286903dd3f31852237c95619e9f9676179c86f2dbf3c8d,8.0,18947072.0
+P3 rare5,42,U-Net diffusion,complete,smoke,2c1659c60a23d0c0378d3aacc9a4d6d40134d2612ec58966600cea4af58e7677,42.0,1029988258.0,245.0,3385.0,0.10656399995787069,0.02221629995619878,0.22657259996049106,f9dc145fc53d9c183a3529047b9850438c503ee435c5c449186ef151d504b3cf,75ba1cd8e5567f29d58f0c727f189b8cbc946b3486355f5c42082e8476065614,8.0,20741120.0
+P3 rare5,42,Latent diffusion,complete,smoke,7704469711c1ae1230a7b78561c86bfed5d332ef5f5fedd045bc040341be7f41,42.0,1238994513.0,245.0,3385.0,0.12371710001025349,0.027560099959373474,0.22197429998777807,a97380e7132de6f58c76542711ae15d41bd55825cafc01f44984c28fa30e2260,8efca98123a9d568b197c295a09f64c42054331dbedf28ef2cbd961df4a23eb5,8.0,20551680.0
+P3 rare5,42,Empirical,complete,smoke,59aeb174f27fd6b130f40695d04e2a5e07571978b0536f33debca79c3e5b61fc,42.0,1835688705.0,245.0,3385.0,0.15834379999432713,0.01083039998775348,0.2726581000024453,fc30743ecc0d5995bd542387885ae3108503af3f925193daf6b888d80673be3b,0155aab2a7252afe7d9db4bc9b9c55780b2339847ff3eb14436443b320ebf9bd,8.0,17199616.0
+P3 rare5,42,Mean,complete,smoke,0285475efdb3a714e68b105286130e4459744531f878248213f3e624a3a05ae9,42.0,264486944.0,245.0,3385.0,0.0147510000388138,0.0038133999914862216,0.07353819999843836,fa5867d822780bc415bed3f7b6f04d7a5bbcbc273a72c200c6e519de5a702fb8,550c8872b0981bfff49219b92123f0f1138a0ced5ef99281149b5fd3f0696a99,1.0,17199616.0
+P3 rare5,42,Median,complete,smoke,995c05736ae8e140bf1a4cc8018ecc04983d97328b4acce7e67166bb3e17d957,42.0,2964980166.0,245.0,3385.0,0.036539900000207126,0.0034402000019326806,0.09562239999650046,db8a9bcd2f5b21ffe5b237a34d5bf9de5fa939d6b63e27f1d62685f331dc75f0,fb58a82aae77647877d5667fb0f28c1b76dc96740b762de57b65625ba493759e,1.0,17199616.0
+P3 rare5,42,Class mean,complete,smoke,42911910bec94e8cacd636c673f97d3a2f200d83a608365ce2c90808d8b3a459,42.0,250506215.0,245.0,3385.0,0.017043600033503026,0.00317360000917688,0.07509820000268519,6efd2c9c682f09aea7e891f899ccab433ac024fde288f320518e51fe4a518766,2fc649c87cdf29fe787fce2bcfd5dd46e32a7052c5c3c4319853ea159588d556,1.0,17199616.0
+P3 rare5,42,Class median,complete,smoke,e1c10a1b4b15acdc9206160e5b57cbd57e6cde991e5dc299ce25a4b5bc55d0dd,42.0,1583792072.0,245.0,3385.0,0.03094489994691685,0.003817700024228543,0.09169879998080432,ca7437a3812109bd7eb8f6b5d163e11dda5c7e6acdf52f32b2ed8d9d1a14d752,44dac0d8a4e3a05ced7dd844d75e8654924c57776497acad934b142fdc7ee4ab,1.0,17199616.0
+P3 rare5,42,RF,complete,smoke,dc41a5316341ba21687f5940538f7483423f199baa573f637a8a307398832503,42.0,957921434.0,245.0,3385.0,0.10210479999659583,0.04521160002332181,0.21906329999910668,dccf134c27e4d09540daf719b7a20d70b6a696930b4b6ba7ae94ffd90aed1a9c,ad9a9999ba9531fe9636d34499766b149539eda89a35c1579ddf1e94786461ac,1.0,17199616.0
+P3 rare5,42,MLP,complete,smoke,23edec36706a92b36ff095d47970be10996786ea5f8a47e23dde417771a27431,42.0,2271805694.0,245.0,3385.0,0.05726410000352189,0.0037950000260025263,0.11120650003431365,ae75e212012a3facff8254375130c0e4f6735b33932a167f980e88c314e1d3e7,bf93868d2c5682f0883ec577da6dc7193b183c18e1b2c52ef75fa72ae2efbf0a,1.0,17199616.0
+P3 rare5,123,CVAE,pending,smoke,,,,,,,,,,,,
+P3 rare5,123,CGAN,pending,smoke,,,,,,,,,,,,
+P3 rare5,123,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P3 rare5,123,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P3 rare5,123,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P3 rare5,123,Empirical,pending,smoke,,,,,,,,,,,,
+P3 rare5,123,Mean,pending,smoke,,,,,,,,,,,,
+P3 rare5,123,Median,pending,smoke,,,,,,,,,,,,
+P3 rare5,123,Class mean,pending,smoke,,,,,,,,,,,,
+P3 rare5,123,Class median,pending,smoke,,,,,,,,,,,,
+P3 rare5,123,RF,pending,smoke,,,,,,,,,,,,
+P3 rare5,123,MLP,pending,smoke,,,,,,,,,,,,
+P3 rare5,2026,CVAE,pending,smoke,,,,,,,,,,,,
+P3 rare5,2026,CGAN,pending,smoke,,,,,,,,,,,,
+P3 rare5,2026,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P3 rare5,2026,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P3 rare5,2026,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P3 rare5,2026,Empirical,pending,smoke,,,,,,,,,,,,
+P3 rare5,2026,Mean,pending,smoke,,,,,,,,,,,,
+P3 rare5,2026,Median,pending,smoke,,,,,,,,,,,,
+P3 rare5,2026,Class mean,pending,smoke,,,,,,,,,,,,
+P3 rare5,2026,Class median,pending,smoke,,,,,,,,,,,,
+P3 rare5,2026,RF,pending,smoke,,,,,,,,,,,,
+P3 rare5,2026,MLP,pending,smoke,,,,,,,,,,,,
+P3 rare5,3407,CVAE,pending,smoke,,,,,,,,,,,,
+P3 rare5,3407,CGAN,pending,smoke,,,,,,,,,,,,
+P3 rare5,3407,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P3 rare5,3407,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P3 rare5,3407,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P3 rare5,3407,Empirical,pending,smoke,,,,,,,,,,,,
+P3 rare5,3407,Mean,pending,smoke,,,,,,,,,,,,
+P3 rare5,3407,Median,pending,smoke,,,,,,,,,,,,
+P3 rare5,3407,Class mean,pending,smoke,,,,,,,,,,,,
+P3 rare5,3407,Class median,pending,smoke,,,,,,,,,,,,
+P3 rare5,3407,RF,pending,smoke,,,,,,,,,,,,
+P3 rare5,3407,MLP,pending,smoke,,,,,,,,,,,,
+P3 rare5,7777,CVAE,pending,smoke,,,,,,,,,,,,
+P3 rare5,7777,CGAN,pending,smoke,,,,,,,,,,,,
+P3 rare5,7777,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P3 rare5,7777,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P3 rare5,7777,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P3 rare5,7777,Empirical,pending,smoke,,,,,,,,,,,,
+P3 rare5,7777,Mean,pending,smoke,,,,,,,,,,,,
+P3 rare5,7777,Median,pending,smoke,,,,,,,,,,,,
+P3 rare5,7777,Class mean,pending,smoke,,,,,,,,,,,,
+P3 rare5,7777,Class median,pending,smoke,,,,,,,,,,,,
+P3 rare5,7777,RF,pending,smoke,,,,,,,,,,,,
+P3 rare5,7777,MLP,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,42,CVAE,complete,smoke,908d9aca735f18106ac8271f6e06ef80768d3ff43fedd391ff7c50f5593ac7f0,42.0,2934125189.0,450.0,2000.0,0.05597970000235364,0.02237379999132827,0.1692726999754086,6ca06f7b199f7a073b2abc28e85a20523d90053ec2a5a6befbf53552544700ba,9f6a57d59d907feb5e065bcfd17378e460aa9f97d8c8133ee7c38cdde84a770f,8.0,18962432.0
+P3 pilot natural,42,CGAN,complete,smoke,a2b69291c18ccd8d03e8efd4150980d5ef5e06b47ebbba78619d0c96b2bc2475,42.0,799397891.0,450.0,2000.0,0.12367890001041815,0.022867600026074797,0.24170160002540797,7082f00871a419a78487a86f515f7dc9fb512659d02655c94b0c9d7807294ad7,546317868d79a33059b8e6d234a059471b4990b3d404d0a44c5a96ddad22605e,8.0,18947072.0
+P3 pilot natural,42,WGAN-GP,complete,smoke,a64e5d46f24112d91578e09de9c850a6dd34e361e9a58203ceef555519aad511,42.0,2160016764.0,450.0,2000.0,0.12317500001518056,0.024001600046176463,0.23782069998560473,778f77df952b33a5ecdd5c051b48c27b7da8abd55fe176aa1c771261ac2f79ba,9d729f45b2d2ce01c4d95bedbfd4f0a7b12a6892b43526d83fbf697e0563acdf,8.0,18947072.0
+P3 pilot natural,42,U-Net diffusion,complete,smoke,8f87c9efc48eab2dbe801c12ea1b7da49befae4ba63f426907c0aec7579f2cdd,42.0,1449810929.0,450.0,2000.0,0.09806759998900816,0.046487600018735975,0.24460589996306226,de919b9f5d8c99057899938567a46247944de669d7fd2c95e170eacfcebbbef3,24190552beb55dda357f70a9114032e7f45a3553ad1851c089df053db29716e9,8.0,20741120.0
+P3 pilot natural,42,Latent diffusion,complete,smoke,63bdb15a5dc3de646499657174e41d0915c14450f8dd9bcfe25a0772c9718585,42.0,4094614986.0,450.0,2000.0,0.11316109995823354,0.03911010001320392,0.23828509997110814,0d640b2004c20d913a90990664d4976d7cbccee01614967e5aada57fb0f8842e,70bf3bede4c72a86d0d04361f50bce5cc29391b26f063713ff985a54149067ec,8.0,20707840.0
+P3 pilot natural,42,Empirical,complete,smoke,3c65a4767fafe272118d14b1ca1f7759b1a413881316aed501a0252e55e6c102,42.0,2338138548.0,450.0,2000.0,0.019208499987144023,0.012593699968419969,0.12072700000135228,fd8d5e44952b13e6b38a089951b50f52e645e389d56da192682ee4458b04fbf7,ba3e21ab5caa7ece3c73e73b4ea3a1203caa80a7a18f7d5979fc1bf041817b80,8.0,17199616.0
+P3 pilot natural,42,Mean,complete,smoke,8637126c6f567768c817a00d0d4ec44a5938d1e5fae9ee015a1da87b60944dbc,42.0,946854795.0,450.0,2000.0,0.017769099969882518,0.006923399982042611,0.08532309997826815,9ca2ea2fb842a0a52ea59fedda3662f93844909f09adfced62aa891188ed9a51,ca463456592087c74741862fedaed9cac869cf0d1fd7f55a832b40cba6043644,1.0,17199616.0
+P3 pilot natural,42,Median,complete,smoke,daf9f5d7bf80113ca9e65881a4297b29b17fb84d8857ff9abd38c9729d9f6735,42.0,811145878.0,450.0,2000.0,0.015476400032639503,0.005069200007710606,0.07432399998651817,8a0a4e8b30fee5de0115f67ad35c2c38a8f4e1e2c0f2fdcb02cf56e899a2dc6d,f9cf9a9583191c314b35c16beaa03b8862f0e00fd7545aeb27520be0a3ebdca4,1.0,17199616.0
+P3 pilot natural,42,Class mean,complete,smoke,1fa238b995693e37c7fced37ff6d5ba9be14cee397453d7105d7b94668d252d1,42.0,882794008.0,450.0,2000.0,0.0173005000106059,0.004761599993798882,0.07721089996630326,b1a3104f150584b707b5a2caa0a45edf74cd8cf4f837625bfc7bd965c666b194,1a79dbba21aee8210aec5b59b3d49e94b73c691f7910a5432053ad8d940211ae,1.0,17199616.0
+P3 pilot natural,42,Class median,complete,smoke,08d5231687be0f8f10efbf51ee5bfd30b0066bed415d3ac5f387c40fe0e4b32e,42.0,1279654351.0,450.0,2000.0,0.021541599999181926,0.00501830002758652,0.07972869998775423,342f5921af35c8a0bcb90fb8c7b4443cf96cfa6a21b86a6523f058a4cd692b0a,08ab9275832510763dc85238234a92bb1601480ebb661c58e917cef068ae1dab,1.0,17199616.0
+P3 pilot natural,42,RF,complete,smoke,a0d431e5c73962be158b4f058b5cba49a2209a1cad5526b6546fc01af8f1775b,42.0,298578274.0,450.0,2000.0,0.1493437000317499,0.11839349998626858,0.3304414000012912,bb856a782f0c3f6124b298afbae9e59f8369844e80a517e71b9b7c3d98a95cc3,c39dd29f7ab943b158d6570d60f443c03859c0a29ab676d5bf78a9e52d2b5d8d,1.0,17199616.0
+P3 pilot natural,42,MLP,complete,smoke,f12710c9983f6d7d5e8a0b9749351414c1dfe138e70a40085434938de248d814,42.0,3154942771.0,450.0,2000.0,0.08012009999947622,0.006308899959549308,0.1576515999622643,805ba2594596adb93e33ac89aa333c4461a329ca328455c62461d6ef76ce3dbe,afb7a8abd610200ea10f6a06aa0b33d1292ccfd5d2b0a765e32c5e1099d459ae,1.0,17199616.0
+P3 pilot natural,123,CVAE,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,123,CGAN,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,123,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,123,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,123,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,123,Empirical,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,123,Mean,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,123,Median,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,123,Class mean,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,123,Class median,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,123,RF,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,123,MLP,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,2026,CVAE,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,2026,CGAN,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,2026,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,2026,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,2026,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,2026,Empirical,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,2026,Mean,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,2026,Median,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,2026,Class mean,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,2026,Class median,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,2026,RF,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,2026,MLP,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,3407,CVAE,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,3407,CGAN,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,3407,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,3407,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,3407,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,3407,Empirical,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,3407,Mean,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,3407,Median,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,3407,Class mean,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,3407,Class median,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,3407,RF,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,3407,MLP,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,7777,CVAE,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,7777,CGAN,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,7777,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,7777,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,7777,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,7777,Empirical,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,7777,Mean,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,7777,Median,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,7777,Class mean,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,7777,Class median,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,7777,RF,pending,smoke,,,,,,,,,,,,
+P3 pilot natural,7777,MLP,pending,smoke,,,,,,,,,,,,
+P3 pilot10,42,CVAE,complete,smoke,fb7af9754a0d1d4470c65b24d5f1216d1de65185302e32b50129c53cffda6f83,42.0,2220488235.0,259.0,2000.0,0.06585929996799678,0.015135499997995794,0.16627239994704723,a136e4ee53a245911f830368ff98b45984a544abf24a6ef8da863503c08892ad,60754dfcebb33c16fc6777606fb08b61ac9eab3fe4b94b3c938ca5577ba8d94a,8.0,18962432.0
+P3 pilot10,42,CGAN,complete,smoke,bbd220a58de148bfea6e0d37e7dd6b37e4cf8da3afef8a181f0a7507ddd6dfc6,42.0,3710592577.0,259.0,2000.0,0.06906229996820912,0.016055700019933283,0.19923119997838512,39948469d93eb597d0ad7ea87ee271f78a1d4bb88cb7cab53840c22883c4afc3,e4cefd751f84f75c94a97b9f393b480637d25332f4a9c03462dbe4f23d93ed1a,8.0,18947072.0
+P3 pilot10,42,WGAN-GP,complete,smoke,1f948085b0b65113a6da2a203428850c529062fbb628b41518b4d94f18cab3e1,42.0,1623910701.0,259.0,2000.0,0.11636189999990165,0.015399099967908114,0.21748390002176166,98e0ab6eddb0015aae370bbbd8e201b023f3f32569799f31a5ac7e3f93404633,7ae2fe4e137e0387be8a09e7fe596ee96ecda5b5663f9a8d533a5fd2862bcbbb,8.0,18947072.0
+P3 pilot10,42,U-Net diffusion,complete,smoke,66d99f2e3bf7b3224e5d76e33f4dca145e84f1d845aadb61e93b3f09663307c7,42.0,1380685407.0,259.0,2000.0,0.07306849997257814,0.02529259998118505,0.1785700999898836,75d4f15c78d0e97f957270d1594de06c0656396a599c1bf61ae4c14726859401,fa7e24cc11e9c84400123a7a8ac00947ff7eec5e4aafa5d3d9043304f8b82352,8.0,20741120.0
+P3 pilot10,42,Latent diffusion,complete,smoke,0eedade83569e1334f6997923298c6629ebd5537c93a602b572df431f645129e,42.0,3845207691.0,259.0,2000.0,0.14720299997134134,0.028979900002013892,0.26282599999103695,92d6395b30dad9fa5e2d4de81e6d36ace4be7c253ccf2db352a8428a286882c5,a27e5056e39243468f2dba5963cb3bd24fef06a45ad1016e270c56e455c7317e,8.0,20551680.0
+P3 pilot10,42,Empirical,complete,smoke,291b142c4ceaabb659be68cbbbd3760db19755b62cc2c44de548727f6eddfbf4,42.0,3500106910.0,259.0,2000.0,0.014239099982660264,0.009435799962375313,0.10954009997658432,eb6615e6825cbfd7c08b25486d23a36207b9363b2e58ae262e076cd657cec0fb,d24c2dff7365d45801e0a3714e90e39e03c002ce3829fda6b2bcf877e3e371a3,8.0,17199616.0
+P3 pilot10,42,Mean,complete,smoke,3818298a5c078e739af9391080871b379f507fa80a3b91d7ca6c7f81066b0365,42.0,2948984543.0,259.0,2000.0,0.013302400009706616,0.0042906999588012695,0.06942210003035143,0dc8acc80ce82f1953ffd8f36ce4686e449e7eb92786472470da4db2e0a37906,5b8042d3fa3df91b118e1f11857f2202bedf4e37e1a846d730991a09f6820a81,1.0,17199616.0
+P3 pilot10,42,Median,complete,smoke,cdeef271438fc6157eb4dc343914fc7b9bdd7d1f3d172a316bf3fa9fe16808bc,42.0,2974573329.0,259.0,2000.0,0.052082000009249896,0.007272500020917505,0.15436930005671456,90ed790ecfd88dfc140bae0ae3c8d85e638ab3cf87d740e4fdb2a5ed5e6de354,19dda4d3aaad865e0bc7f8a39a6c26b38af81fd42d48c9de69a870c3fe278bbe,1.0,17199616.0
+P3 pilot10,42,Class mean,complete,smoke,eeb5b114d0e337c598abc63da03ec25ba9300ac07e306828ecdc2b486a80ae48,42.0,4050187372.0,259.0,2000.0,0.014249100000597537,0.003975199942942709,0.07106699998257682,467de304e6e8cf82ddf974694a5041f075ef6c910bc4831f63deb710ea628b3b,adecb336261b58fd3a0d59f0728e680ac83702b1860bab78db8b3d0573f2e6b2,1.0,17199616.0
+P3 pilot10,42,Class median,complete,smoke,00e8fc3bcbbadcc0f9947a1d0ae2362d4d092c265965e17b6e1e18cab56f0d36,42.0,3427905615.0,259.0,2000.0,0.06410849996609613,0.008870999969076365,0.1319173999945633,771a114b58fbcee80302c05fd1bcd53c81cf2273d711655160763746c4e2fc30,eaf8d877575cdc29a0cfbbe2b07859722b3a53e291dedb7a13c8c05235f46b6d,1.0,17199616.0
+P3 pilot10,42,RF,complete,smoke,7af910f043845a37136d6b59e51a636d0be74df8270e10d8ac73f9f064139614,42.0,3363514342.0,259.0,2000.0,0.08309390000067651,0.08473980001872405,0.22481010004412383,7f1a277cdae8dc383e14d330400b3249294361054d2686173698fea776d4a487,a8099debf34fc6701f740fa7a65f37943c1ad3bc1795b3cf61cec10fc0d92ea2,1.0,17199616.0
+P3 pilot10,42,MLP,complete,smoke,7f7f9e46da87401eb64e04f1e692f3ce3601f7953df04d89ec4037dee8417d44,42.0,3401506941.0,259.0,2000.0,0.03697879996616393,0.0048664999776519835,0.10135969996917993,231c6c003a60fe8bd86066e1a096d9dd567afffc9a69c729c7b2ba94fe591f65,78904c2063ab1bfb7240663414a131e113bd8ebb6959386b912993debad51c14,1.0,17199616.0
+P3 pilot10,123,CVAE,pending,smoke,,,,,,,,,,,,
+P3 pilot10,123,CGAN,pending,smoke,,,,,,,,,,,,
+P3 pilot10,123,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P3 pilot10,123,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P3 pilot10,123,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P3 pilot10,123,Empirical,pending,smoke,,,,,,,,,,,,
+P3 pilot10,123,Mean,pending,smoke,,,,,,,,,,,,
+P3 pilot10,123,Median,pending,smoke,,,,,,,,,,,,
+P3 pilot10,123,Class mean,pending,smoke,,,,,,,,,,,,
+P3 pilot10,123,Class median,pending,smoke,,,,,,,,,,,,
+P3 pilot10,123,RF,pending,smoke,,,,,,,,,,,,
+P3 pilot10,123,MLP,pending,smoke,,,,,,,,,,,,
+P3 pilot10,2026,CVAE,pending,smoke,,,,,,,,,,,,
+P3 pilot10,2026,CGAN,pending,smoke,,,,,,,,,,,,
+P3 pilot10,2026,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P3 pilot10,2026,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P3 pilot10,2026,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P3 pilot10,2026,Empirical,pending,smoke,,,,,,,,,,,,
+P3 pilot10,2026,Mean,pending,smoke,,,,,,,,,,,,
+P3 pilot10,2026,Median,pending,smoke,,,,,,,,,,,,
+P3 pilot10,2026,Class mean,pending,smoke,,,,,,,,,,,,
+P3 pilot10,2026,Class median,pending,smoke,,,,,,,,,,,,
+P3 pilot10,2026,RF,pending,smoke,,,,,,,,,,,,
+P3 pilot10,2026,MLP,pending,smoke,,,,,,,,,,,,
+P3 pilot10,3407,CVAE,pending,smoke,,,,,,,,,,,,
+P3 pilot10,3407,CGAN,pending,smoke,,,,,,,,,,,,
+P3 pilot10,3407,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P3 pilot10,3407,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P3 pilot10,3407,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P3 pilot10,3407,Empirical,pending,smoke,,,,,,,,,,,,
+P3 pilot10,3407,Mean,pending,smoke,,,,,,,,,,,,
+P3 pilot10,3407,Median,pending,smoke,,,,,,,,,,,,
+P3 pilot10,3407,Class mean,pending,smoke,,,,,,,,,,,,
+P3 pilot10,3407,Class median,pending,smoke,,,,,,,,,,,,
+P3 pilot10,3407,RF,pending,smoke,,,,,,,,,,,,
+P3 pilot10,3407,MLP,pending,smoke,,,,,,,,,,,,
+P3 pilot10,7777,CVAE,pending,smoke,,,,,,,,,,,,
+P3 pilot10,7777,CGAN,pending,smoke,,,,,,,,,,,,
+P3 pilot10,7777,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P3 pilot10,7777,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P3 pilot10,7777,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P3 pilot10,7777,Empirical,pending,smoke,,,,,,,,,,,,
+P3 pilot10,7777,Mean,pending,smoke,,,,,,,,,,,,
+P3 pilot10,7777,Median,pending,smoke,,,,,,,,,,,,
+P3 pilot10,7777,Class mean,pending,smoke,,,,,,,,,,,,
+P3 pilot10,7777,Class median,pending,smoke,,,,,,,,,,,,
+P3 pilot10,7777,RF,pending,smoke,,,,,,,,,,,,
+P3 pilot10,7777,MLP,pending,smoke,,,,,,,,,,,,
+P3 pilot5,42,CVAE,complete,smoke,5e694071aa4b1c6cfb543effce7bab254d02efa6ca3c44a7fb70230b7f24ad93,42.0,336827512.0,245.0,2000.0,0.060328499996103346,0.012660700012929738,0.15802840003743768,fcb9883e53e6700f04b5aad255a89bb2dd4d17e3a7c13a4af3dbe02d45e4df54,23e9d763450f80313d94ac89d0de6161f7b70d05ee29eb62f8b46c2ee5ef4465,8.0,18962432.0
+P3 pilot5,42,CGAN,complete,smoke,ebe19a1ce350511b0c6a15fa46b096385ba577aa81cfbfb2f70f1f2daabf4f82,42.0,4219242157.0,245.0,2000.0,0.09386580000864342,0.01837790000718087,0.20347909996053204,fb631469f42801b1341c40a5726f68bd94ceac15b00dfc55665933a346e8edcc,b86e76d37b62f2792a3a81e43e5a34a98b65499c79aeaacd1a60451a470bfe4b,8.0,18947072.0
+P3 pilot5,42,WGAN-GP,complete,smoke,c7d4de9f186adc82387065d017d297cc7ae6a22600ae5ceeab4d66184f38b1eb,42.0,2510269813.0,245.0,2000.0,0.12045629997737706,0.013681499985978007,0.21855709998635575,317130b77fb7f5135017ec298df75620f574dfcbe171d4da9cb5baeb0ae21619,a28b164db75dd9d4d0ae8a452dc68f38220f0957ad123ad7d24a4dd598f6e918,8.0,18947072.0
+P3 pilot5,42,U-Net diffusion,complete,smoke,62e3f6b48c74092b04ac00f8084503382499adbb40c615f8040dc4483450041d,42.0,3296832204.0,245.0,2000.0,0.08274509996408597,0.025363900000229478,0.19511649996275082,63fa9bc6926156decf51a3a194ee160946707f8c1ac32ff6c6b7019c5c69f80d,73e6a97cfa2fee0ddef990ea0dec80853137e3b157f1e4fe22b277fa746ac296,8.0,20741120.0
+P3 pilot5,42,Latent diffusion,complete,smoke,49a02b7a81a41f7805dc45924afa6586fe0d71786cd6d330a9f622c963d2f954,42.0,2753876782.0,245.0,2000.0,0.11933940002927557,0.022267599997576326,0.2183966000447981,eed8f3e14b1e08fe248a79ce3414a152a979beb0a31b1e416aa3170465a5a951,2909be637603bc9268f8a5eceeca1120cef78d60631faa2ca6d4461f88ba3c37,8.0,20551680.0
+P3 pilot5,42,Empirical,complete,smoke,36508526e1842b168227e63b3858b9204db2a269aaa4d36fc4cdf9dffe6f068c,42.0,2289889774.0,245.0,2000.0,0.014694200013764203,0.007637300004716963,0.10105709999334067,afdb4a5b25b3d5ac7d6556cf2d95bf932c92be6be970bb8e56f6f861584aa616,0dd1b800400fad6da148e370f6453719e5644a61df812ce693ff72686a329b9d,8.0,17199616.0
+P3 pilot5,42,Mean,complete,smoke,20f5fb7dfdc7d0312e7c2e0c4089b6c46d2f6436a45b609798ed7b8b11bbc96d,42.0,791796447.0,245.0,2000.0,0.012915299972519279,0.003100200032349676,0.0722354999743402,e88cca4ad4bdf46f960e0a38fc15da08e05c41a9c692e934adbfb1a2a2e92f0b,316d1b9cbb6dd72a8b9b716c08f6d3e3fa0f6e2284b10375b7d9a6edc6eea847,1.0,17199616.0
+P3 pilot5,42,Median,complete,smoke,35ca615dd4f34e11d47e14bbb66cf09d719487f3d2b7050888c89a8e5e0b39d9,42.0,3562509161.0,245.0,2000.0,0.013987000042106956,0.0034448999795131385,0.07296680001309142,ebb46b1ff8da99266c790f7e4e2637907b42a364fe26fbfc681c25488176fdb6,3147e6610b63995ee41ddf88a666fd979a4deafecdf8f2158d0f8b5c3dcff5e2,1.0,17199616.0
+P3 pilot5,42,Class mean,complete,smoke,19f5b73bc837441974f41ffe06f30c33574ff2c80fded13de81dd23a9d53544d,42.0,3698889051.0,245.0,2000.0,0.01393149996874854,0.0030801999964751303,0.06847259995993227,f6a0bd4b2fa95b226f2e8f42df14e004a3646027c10b9c662afd61568451654a,c92cbcc963a0811077c88319316b45a3a8f2216815da834bda6cf4ef66753581,1.0,17199616.0
+P3 pilot5,42,Class median,complete,smoke,dbb0c04aebf3d3aff632004f4c1e11e64d018e3704ac3c04ce074e30b314f184,42.0,1976536474.0,245.0,2000.0,0.02459490002365783,0.0035874000168405473,0.08394520002184436,4ad553782a83491ceeacdaac6ed6012adb9ad4be0038580765ca75ebc9619005,37c1e9dffcd615c55c2d73ef2e3cc7a48f8e74881a4764a99d6c9b5fbb4ae24d,1.0,17199616.0
+P3 pilot5,42,RF,complete,smoke,7c91d12d8b4a2b39dfa33fb9f79affa4b8036a8b1aa43900016ddf348ea8083d,42.0,3118578251.0,245.0,2000.0,0.0791865999926813,0.04416910000145435,0.18381640000734478,a23eaa3f48d43f87ac677fab9d7699c727fca4bddead51e64c1fa4996ee39ff2,a65e5e12046cfba7fa2b92b8ce171221b46a6eeb168461a466747cb7941e18ce,1.0,17199616.0
+P3 pilot5,42,MLP,complete,smoke,cf3370ac335f7dd75c9ce4a6e5f4c783f0d5bf96009ee6453be628289d07d0d6,42.0,2756295284.0,245.0,2000.0,0.047650399967096746,0.00786419998621568,0.12215449998620898,603cf0b2d5c3c63141b93a96da8343d383ffe44c319e0f9f7104d494ada2874e,7adba9c1161599582f77b0c36166108d0f81109054beb58e55568f891fd5eac0,1.0,17199616.0
+P3 pilot5,123,CVAE,pending,smoke,,,,,,,,,,,,
+P3 pilot5,123,CGAN,pending,smoke,,,,,,,,,,,,
+P3 pilot5,123,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P3 pilot5,123,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P3 pilot5,123,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P3 pilot5,123,Empirical,pending,smoke,,,,,,,,,,,,
+P3 pilot5,123,Mean,pending,smoke,,,,,,,,,,,,
+P3 pilot5,123,Median,pending,smoke,,,,,,,,,,,,
+P3 pilot5,123,Class mean,pending,smoke,,,,,,,,,,,,
+P3 pilot5,123,Class median,pending,smoke,,,,,,,,,,,,
+P3 pilot5,123,RF,pending,smoke,,,,,,,,,,,,
+P3 pilot5,123,MLP,pending,smoke,,,,,,,,,,,,
+P3 pilot5,2026,CVAE,pending,smoke,,,,,,,,,,,,
+P3 pilot5,2026,CGAN,pending,smoke,,,,,,,,,,,,
+P3 pilot5,2026,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P3 pilot5,2026,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P3 pilot5,2026,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P3 pilot5,2026,Empirical,pending,smoke,,,,,,,,,,,,
+P3 pilot5,2026,Mean,pending,smoke,,,,,,,,,,,,
+P3 pilot5,2026,Median,pending,smoke,,,,,,,,,,,,
+P3 pilot5,2026,Class mean,pending,smoke,,,,,,,,,,,,
+P3 pilot5,2026,Class median,pending,smoke,,,,,,,,,,,,
+P3 pilot5,2026,RF,pending,smoke,,,,,,,,,,,,
+P3 pilot5,2026,MLP,pending,smoke,,,,,,,,,,,,
+P3 pilot5,3407,CVAE,pending,smoke,,,,,,,,,,,,
+P3 pilot5,3407,CGAN,pending,smoke,,,,,,,,,,,,
+P3 pilot5,3407,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P3 pilot5,3407,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P3 pilot5,3407,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P3 pilot5,3407,Empirical,pending,smoke,,,,,,,,,,,,
+P3 pilot5,3407,Mean,pending,smoke,,,,,,,,,,,,
+P3 pilot5,3407,Median,pending,smoke,,,,,,,,,,,,
+P3 pilot5,3407,Class mean,pending,smoke,,,,,,,,,,,,
+P3 pilot5,3407,Class median,pending,smoke,,,,,,,,,,,,
+P3 pilot5,3407,RF,pending,smoke,,,,,,,,,,,,
+P3 pilot5,3407,MLP,pending,smoke,,,,,,,,,,,,
+P3 pilot5,7777,CVAE,pending,smoke,,,,,,,,,,,,
+P3 pilot5,7777,CGAN,pending,smoke,,,,,,,,,,,,
+P3 pilot5,7777,WGAN-GP,pending,smoke,,,,,,,,,,,,
+P3 pilot5,7777,U-Net diffusion,pending,smoke,,,,,,,,,,,,
+P3 pilot5,7777,Latent diffusion,pending,smoke,,,,,,,,,,,,
+P3 pilot5,7777,Empirical,pending,smoke,,,,,,,,,,,,
+P3 pilot5,7777,Mean,pending,smoke,,,,,,,,,,,,
+P3 pilot5,7777,Median,pending,smoke,,,,,,,,,,,,
+P3 pilot5,7777,Class mean,pending,smoke,,,,,,,,,,,,
+P3 pilot5,7777,Class median,pending,smoke,,,,,,,,,,,,
+P3 pilot5,7777,RF,pending,smoke,,,,,,,,,,,,
+P3 pilot5,7777,MLP,pending,smoke,,,,,,,,,,,,

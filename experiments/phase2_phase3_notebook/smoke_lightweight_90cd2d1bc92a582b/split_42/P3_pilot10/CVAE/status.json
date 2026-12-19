@@ -1,0 +1,18 @@
+{
+  "state": "complete",
+  "fingerprint": "fb7af9754a0d1d4470c65b24d5f1216d1de65185302e32b50129c53cffda6f83",
+  "seed": 42,
+  "scenario": "P3 pilot10",
+  "model": "CVAE",
+  "mode": "smoke",
+  "train_seed": 2220488235,
+  "n_test": 259,
+  "budget": 2000,
+  "training_seconds": 0.06585929996799678,
+  "sampling_seconds": 0.015135499997995794,
+  "seconds": 0.16627239994704723,
+  "checkpoint_hash": "a136e4ee53a245911f830368ff98b45984a544abf24a6ef8da863503c08892ad",
+  "metrics_hash": "60754dfcebb33c16fc6777606fb08b61ac9eab3fe4b94b3c938ca5577ba8d94a",
+  "draws": 8,
+  "cuda_peak_bytes": 18962432
+}
